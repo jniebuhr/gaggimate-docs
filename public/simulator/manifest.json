@@ -1,0 +1,22 @@
+{
+  "firmwareTag": "v1.10.0",
+  "firmwareCommit": "34bf9fc5f6cf89c9929636fc23092b75284092f9",
+  "websimRepo": "https://github.com/pavelfeldman/gaggimate",
+  "websimCommit": "b0c5281f0d8c29c7770a80692542dfaae56c00a5",
+  "emsdk": "6.0.13",
+  "builtAt": "2026-11-28T12:47:26.003Z",
+  "files": {
+    "src/host/BleLink.js": "fb4bbb95fa86df2aa269d3d407f4242fa591d782a4b809726acfea06478be4fb",
+    "src/host/Simulation.js": "b75a67b1858e6934c7f562197cb92dd8a8073810a63ff7b278a9e4038fc0eede",
+    "src/host/WasmBoard.js": "083d201e66aced6f94c8d4d4e67fa5fd9b2b708774288766ee35d0f29b257763",
+    "src/host/WebServerBridge.js": "37868c6052e3c6cc8fb830490ddd18a46daeaad7184f6a573ba9367ae0b04c40",
+    "src/physics/Machine.js": "fdc360c20a6a4292ea22d3a13981ce3faed83cacff37c89c06c96ab2e6033718",
+    "src/physics/Scale.js": "d15eac8232363e64a7a9e031b88c8c4277637a518d410cebabfb0049946e70ce",
+    "src/platform/random.js": "f9fa3afcdc78eaca5762f8873da1e8db10e44e6aac0a9d9a9f64e59d0def5b60",
+    "wasm/controller.mjs": "49b791b4c245ce2186d8f1950c8520927a6ce7849beb8892688a42175172e97b",
+    "wasm/controller.wasm": "c3c38615cc415c4fda06221c2ae64fc03a51ae8502688e23abd68af991fdc6aa",
+    "wasm/display.mjs": "ac1490e40a49c9fa8077f3dc26d2da6d6aa75e09d17a7d8afb1df0f07fe18ff4",
+    "wasm/display.wasm": "8ea02064ca24858b8478d843e76e5df1210f552c5fad13ac9e6a3aa655f39d06",
+    "wasm/seed-profiles.json": "8c7b7f372dd71a34b568e8cfda9bc008ca28034f43f83305679be34ce0a64e18"
+  }
+}
