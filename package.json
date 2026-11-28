@@ -10,7 +10,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "test": "vitest run",
-    "test:simulator": "vitest run tests/simulator.integration.test.ts"
+    "test:simulator": "vitest run tests/simulator.integration.test.ts",
+    "screenshots": "node scripts/simulator-screens.mjs --docs"
   },
   "dependencies": {
     "@astro-community/astro-embed-youtube": "^0.5.10",

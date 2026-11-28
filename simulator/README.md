@@ -45,11 +45,13 @@ scripts/build-simulator.sh            # tag from source.json
 scripts/build-simulator.sh --tag v1.10.0
 node scripts/check-simulator-release.mjs [--write]   # is there a newer release?
 node scripts/simulator-screens.mjs [outDir] [--hotspots]   # every screen as PNG (default .simulator-screens/)
+npm run screenshots   # the docs page screenshots, src/assets/images/ScreenUiDescriptions/
 ```
 
 After an update, render the screens with `--hotspots` and check the hotspot coordinates in
-`src/components/touchscreen/screens.ts` against them. The welcome screen is not covered: patch 0007
-makes the simulator boot past it, so its coordinates were measured on a build without that patch.
+`src/components/touchscreen/screens.ts` against them. For the welcome screen the script boots a second
+simulator without `gm_display_prepare()` (like a freshly flashed display: no Wi-Fi, setup not done);
+the docs page itself always boots past it (patch 0007).
 
 Needs git, Node 22+, Python 3 with `protobuf` and `grpcio-tools`, `cmake` and `ninja` (both can come
 from `pip install cmake ninja`), and [emsdk](https://emscripten.org/docs/getting_started/downloads.html)

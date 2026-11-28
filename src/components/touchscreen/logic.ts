@@ -29,6 +29,20 @@ export function hotspotAt(hotspots: Hotspot[], x: number, y: number): number | n
   return best;
 }
 
+/** Radius of a hotspot's number badge, in display pixels. */
+export const BADGE_RADIUS = 13;
+
+/**
+ * Centre of a hotspot's number badge: up and to the right of the hotspot, clamped so the whole badge
+ * stays on the display (14..466 on both axes), also for hotspots at the edge.
+ */
+export function badgePosition(h: Pick<Hotspot, 'x' | 'y' | 'r'>): [number, number] {
+  const min = BADGE_RADIUS + 1;
+  const max = DISPLAY_SIZE - BADGE_RADIUS - 1;
+  const clamp = (v: number) => Math.min(max, Math.max(min, v));
+  return [clamp(h.x + h.r * 0.6), clamp(h.y - h.r * 0.6)];
+}
+
 /** Maps a pointer position (client pixels) on the displayed canvas to display pixels. */
 export function toPanel(
   clientX: number,

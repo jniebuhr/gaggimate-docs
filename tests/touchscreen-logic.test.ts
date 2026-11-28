@@ -1,7 +1,7 @@
 // Unit tests for the pure touchscreen logic (src/components/touchscreen/logic.ts) and the integrity of
 // the screen data (screens.ts).
 import { describe, expect, it } from 'vitest';
-import { DISPLAY_SIZE, detectScreen, hotspotAt, nextGesture, toPanel } from '../src/components/touchscreen/logic';
+import { BADGE_RADIUS, DISPLAY_SIZE, badgePosition, detectScreen, hotspotAt, nextGesture, toPanel } from '../src/components/touchscreen/logic';
 import { NAV_TARGETS, SCREENS, type Hotspot, type ScreenId } from '../src/components/touchscreen/screens';
 
 const FIRMWARE_IDS: ScreenId[] = ['welcome', 'standby', 'menu', 'info', 'brew', 'profile', 'status', 'steam', 'water', 'grind'];
@@ -130,6 +130,59 @@ describe('toPanel', () => {
   });
 });
 
+describe('badgePosition', () => {
+  const at = (x: number, y: number, r: number) => badgePosition({ x, y, r });
+
+  it('uses a 13 pixel badge radius', () => {
+    expect(BADGE_RADIUS).toBe(13);
+  });
+
+  it('puts the badge up and to the right: (x + 0.6r, y - 0.6r)', () => {
+    expect(at(240, 240, 50)).toEqual([270, 210]);
+    expect(at(100, 300, 20)).toEqual([112, 288]);
+    const [bx, by] = at(165, 272, 50);
+    expect(bx).toBeCloseTo(195);
+    expect(by).toBeCloseTo(242);
+  });
+
+  it('accepts a full Hotspot (only x, y and r matter)', () => {
+    expect(badgePosition({ x: 240, y: 240, r: 50, title: 't', text: 'x' } as Hotspot)).toEqual([270, 210]);
+  });
+
+  it('clamps to 14 at the top and left edges', () => {
+    expect(at(240, 30, 70)).toEqual([282, 14]); // standby "Status icons": 30 - 42 = -12 -> 14
+    expect(at(240, 36, 40)).toEqual([264, 14]); // "Live readings": 36 - 24 = 12 -> 14
+    expect(at(-50, 240, 10)).toEqual([14, 234]);
+    expect(at(0, 0, 0)).toEqual([14, 14]);
+  });
+
+  it('clamps to 466 at the bottom and right edges', () => {
+    expect(at(460, 240, 30)).toEqual([466, 222]);
+    expect(at(240, 600, 10)).toEqual([246, 466]);
+    expect(at(480, 480, 0)).toEqual([466, 466]);
+  });
+
+  it('keeps exact boundary values', () => {
+    expect(at(14, 14, 0)).toEqual([14, 14]);
+    expect(at(466, 466, 0)).toEqual([466, 466]);
+    expect(at(13.99, 466.01, 0)).toEqual([14, 466]);
+  });
+
+  it('keeps the whole badge on the 480x480 canvas', () => {
+    for (const x of [-100, 0, 10, 240, 470, 480, 600]) {
+      for (const y of [-100, 0, 10, 240, 470, 480, 600]) {
+        for (const r of [0, 10, 40, 120]) {
+          const [bx, by] = at(x, y, r);
+          expect(bx - BADGE_RADIUS).toBeGreaterThanOrEqual(0);
+          expect(by - BADGE_RADIUS).toBeGreaterThanOrEqual(0);
+          expect(bx + BADGE_RADIUS).toBeLessThanOrEqual(DISPLAY_SIZE);
+          expect(by + BADGE_RADIUS).toBeLessThanOrEqual(DISPLAY_SIZE);
+        }
+      }
+    }
+  });
+});
+
 describe('nextGesture', () => {
   it.each(ALL_IDS)('returns none when already on %s (connected or not)', id => {
     expect(nextGesture(id, id, true)).toEqual({ kind: 'none' });
@@ -237,6 +290,13 @@ describe('screens.ts data integrity', () => {
     for (const h of s.hotspots) {
       expect(h.title.trim(), id).not.toBe('');
       expect(h.text.trim(), `${id} / ${h.title}`).not.toBe('');
+    }
+  });
+
+  it.each(ALL_IDS)('%s: every number badge centre lies inside the round display', id => {
+    for (const h of SCREENS[id].hotspots) {
+      const [bx, by] = badgePosition(h);
+      expect(Math.hypot(bx - 240, by - 240), `${id} / ${h.title} badge at ${bx},${by}`).toBeLessThanOrEqual(DISPLAY_SIZE / 2);
     }
   });
 

@@ -8,7 +8,7 @@
 // (see simulator/README.md).
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import poster from '../../assets/images/ScreenUiDescriptions/01_standbyscreen.png';
-import { DISPLAY_SIZE as SIZE, detectScreen, hotspotAt, nextGesture, toPanel } from './logic';
+import { BADGE_RADIUS, DISPLAY_SIZE as SIZE, badgePosition, detectScreen, hotspotAt, nextGesture, toPanel } from './logic';
 import { NAV_TARGETS, SCREENS, type ScreenId } from './screens';
 
 const SIM_BASE = '/simulator/';
@@ -297,14 +297,17 @@ export default function TouchscreenSimulator() {
                     <circle cx={active.x} cy={active.y} r={active.r} fill="rgba(245,158,11,0.18)" stroke="#f59e0b" strokeWidth={4} />
                   )}
                   {showMarkers &&
-                    info.hotspots.map((h, i) => (
-                      <g key={i} opacity={hovered === null || hovered === i ? 1 : 0.35}>
-                        <circle cx={h.x + h.r * 0.6} cy={h.y - h.r * 0.6} r={13} fill="#f59e0b" />
-                        <text x={h.x + h.r * 0.6} y={h.y - h.r * 0.6 + 5} textAnchor="middle" fontSize={15} fontWeight={700} fill="#1c1917">
-                          {i + 1}
-                        </text>
-                      </g>
-                    ))}
+                    info.hotspots.map((h, i) => {
+                      const [bx, by] = badgePosition(h);
+                      return (
+                        <g key={i} opacity={hovered === null || hovered === i ? 1 : 0.35}>
+                          <circle cx={bx} cy={by} r={BADGE_RADIUS} fill="#f59e0b" />
+                          <text x={bx} y={by + 5} textAnchor="middle" fontSize={15} fontWeight={700} fill="#1c1917">
+                            {i + 1}
+                          </text>
+                        </g>
+                      );
+                    })}
                 </svg>
               </>
             ) : failed ? (

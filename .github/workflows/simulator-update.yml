@@ -58,7 +58,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 22
+          node-version: 24
 
       # Push / pull request: validate the pipeline with the pinned tag. Schedule / manual: look for a
       # newer release (or take the given tag) and write it to source.json.
@@ -121,7 +121,8 @@ jobs:
         if: steps.check.outputs.build == 'true'
         run: bash scripts/build-simulator.sh
 
-      # Hook for the docs' own simulator checks (later steps add these scripts).
+      # The docs' own simulator checks, and the docs page screenshots rendered from the new build
+      # (src/assets/images/ScreenUiDescriptions/, part of the pull request).
       - name: Docs simulator tests and screenshots
         id: docs
         if: steps.check.outputs.build == 'true'
@@ -138,6 +139,7 @@ jobs:
           path: |
             public/simulator/
             simulator/source.json
+            src/assets/images/ScreenUiDescriptions/
           if-no-files-found: error
           retention-days: 7
 
@@ -190,11 +192,13 @@ jobs:
             - websim: pavelfeldman/gaggimate@${{ needs.build.outputs.websim }}
 
             The websim tests passed. Before merging, check the touchscreen page: screens and hotspots may
-            have moved in the new firmware. Checks do not run on this pull request by themselves (it is
+            have moved in the new firmware. The page's screenshots (`src/assets/images/ScreenUiDescriptions/`)
+            are regenerated from the new build, so their diff shows what changed on the display. Checks do not run on this pull request by themselves (it is
             created with the workflow token); close and reopen it, or push to the branch, to run them.
           add-paths: |
             simulator/source.json
             public/simulator/**
+            src/assets/images/ScreenUiDescriptions/**
           delete-branch: true
 
   # Also covers a failed pull-request job (then build has no failed step).
