@@ -73,3 +73,4 @@ $RECYCLE.BIN/
 # 🖥️ SIMULATOR BUILD (scripts/build-simulator.sh)
 # ==========================================
 .simulator-build/
+.simulator-screens/

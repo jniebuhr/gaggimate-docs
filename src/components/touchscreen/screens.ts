@@ -1,10 +1,18 @@
-// POC: explanations for each GaggiMate display screen.
-// Coordinates are in display pixels (480x480), measured from the real firmware running in the simulator.
+// Explanations for each GaggiMate display screen.
+// Coordinates are in display pixels (480x480), measured on the GaggiMate v1.10.0 screens rendered by
+// scripts/simulator-screens.mjs (run it with --hotspots to check them).
 
+/**
+ * The screen ids the firmware reports (Simulation.displayScreen()), plus 'starting' (booting, not
+ * connected yet) and 'other' (any screen without an explanation here).
+ */
 export type ScreenId =
   | 'starting'
+  | 'other'
+  | 'welcome'
   | 'standby'
   | 'menu'
+  | 'info'
   | 'brew'
   | 'profile'
   | 'status'
@@ -23,7 +31,7 @@ export interface Hotspot {
 
 export interface ScreenInfo {
   title: string;
-  /** Anchor of the matching section further down the docs page. */
+  /** Anchor of the matching section further down the docs page ('' = none). */
   anchor: string;
   intro: string;
   hotspots: Hotspot[];
@@ -65,15 +73,41 @@ export const SCREENS: Record<ScreenId, ScreenInfo> = {
       { x: 240, y: 390, r: 40, title: 'Status text', text: 'Stays on "Starting…" until the controller board is connected.' },
     ],
   },
+  other: {
+    title: 'Other screen',
+    anchor: '',
+    intro:
+      'This screen has no explanation here yet. Swipe up or use the buttons below to go back to a screen this page explains.',
+    hotspots: [],
+  },
+  welcome: {
+    title: 'Welcome screen',
+    anchor: '', // no section on the page yet
+    intro:
+      'Shown once, the first time a freshly flashed display starts. It stays until you finish (or skip) the setup in the web UI.',
+    // Measured on a build without patch 0007 (which boots to Standby instead), so
+    // scripts/simulator-screens.mjs does not render or check this screen.
+    hotspots: [
+      { x: 215, y: 30, r: 22, title: 'Wi-Fi', text: 'Shown when the display is connected to a Wi-Fi network.' },
+      { x: 265, y: 30, r: 22, title: 'Bluetooth', text: 'Shown when the display is connected to the controller board.' },
+      { x: 240, y: 230, r: 45, title: 'Setup', text: 'Scan the QR code with your phone to open the setup in the web UI.' },
+      { x: 240, y: 350, r: 65, title: 'QR code', text: 'Opens the GaggiMate web UI, where the setup wizard guides you through the first configuration.' },
+      { x: 240, y: 450, r: 25, title: 'Continue', text: 'Skip the welcome screen for now and go to the Standby screen.' },
+    ],
+  },
   standby: {
     title: 'Standby screen',
     anchor: 'standby-screen',
     intro:
       'The machine is connected but idle: heater and pump are off. Touch anywhere to wake it up and go to the Brew screen.',
     hotspots: [
-      { x: 215, y: 30, r: 22, title: 'Wi-Fi', text: 'Shown when the display is connected to your Wi-Fi network.' },
-      { x: 265, y: 30, r: 22, title: 'Bluetooth', text: 'Shown when the display is connected to the controller board.' },
-      { x: 380, y: 30, r: 22, title: 'Update available', text: 'Appears when a firmware update for the display or controller is available (needs internet).' },
+      // One hotspot for the centred icon row (20 px icons, 50 px apart): the row re-centres when the
+      // update icon appears, so the single icons move.
+      {
+        x: 240, y: 30, r: 70,
+        title: 'Status icons',
+        text: 'Wi-Fi: the display is connected to your Wi-Fi network. Bluetooth: it is connected to the controller board. A circular-arrow icon appears when a firmware update for the display or controller is available (needs internet).',
+      },
       { x: 240, y: 240, r: 60, title: 'Clock / logo', text: 'Shows the time once it has been synced from the internet. Set your timezone in the web UI settings.' },
       { x: 238, y: 390, r: 40, title: 'Touch to start', text: 'Tap anywhere to leave standby.' },
     ],
@@ -93,6 +127,18 @@ export const SCREENS: Record<ScreenId, ScreenInfo> = {
       ...gauges,
     ],
   },
+  info: {
+    title: 'Info screen',
+    anchor: '', // no section on the page yet
+    intro: 'Information about your machine and GaggiMate.',
+    hotspots: [
+      { x: 240, y: 95, r: 35, title: 'Version', text: 'Firmware versions of the display and the controller board.' },
+      { x: 240, y: 165, r: 40, title: 'Network', text: 'The IP address and Wi-Fi network (SSID) of the display.' },
+      { x: 240, y: 315, r: 80, title: 'Open WebUI', text: 'Scan the QR code with your phone to open the GaggiMate web UI.' },
+      swipeUp,
+      ...gauges,
+    ],
+  },
   brew: {
     title: 'Brew screen',
     anchor: 'brew-screen',
@@ -100,7 +146,7 @@ export const SCREENS: Record<ScreenId, ScreenInfo> = {
     hotspots: [
       readout,
       { x: 240, y: 100, r: 30, title: 'Mode', text: 'The mode you are in: Brew.' },
-      { x: 210, y: 158, r: 40, title: 'Brew by weight / time', text: 'With a Bluetooth scale connected you can brew to a target weight. Without one, you brew by time.' },
+      { x: 228, y: 158, r: 48, title: 'Brew by weight / time', text: 'With a Bluetooth scale connected you can brew to a target weight. Without one, you brew by time.' },
       { x: 80, y: 272, r: 32, title: 'Profile selection', text: 'Tap to choose a different brew profile.' },
       { x: 165, y: 272, r: 50, title: 'Selected profile', text: 'The profile that will be used for the next shot.' },
       { x: 400, y: 272, r: 30, title: 'Brew settings', text: 'Quick adjustments for the current brew.' },
@@ -132,7 +178,7 @@ export const SCREENS: Record<ScreenId, ScreenInfo> = {
       { x: 240, y: 120, r: 40, title: 'Targets', text: 'Target temperature and target weight (or time) for this shot.' },
       { x: 240, y: 175, r: 30, title: 'Phase', text: 'The phase of the profile that is running now.' },
       { x: 240, y: 200, r: 30, title: 'Step', text: 'The label of the active step, as set in the profile editor.' },
-      { x: 240, y: 245, r: 40, title: 'Step progress', text: 'Progress of the current step towards its target.' },
+      { x: 240, y: 240, r: 45, title: 'Step progress', text: 'Progress of the current step towards its target.' },
       { x: 240, y: 303, r: 40, title: 'Weight / time', text: 'Current weight in the cup and elapsed time.' },
       { x: 240, y: 370, r: 32, title: 'Stop', text: 'Stops the shot and returns to the Brew screen.' },
       swipeUp,
@@ -175,9 +221,11 @@ export const SCREENS: Record<ScreenId, ScreenInfo> = {
     hotspots: [
       readout,
       { x: 240, y: 108, r: 30, title: 'Mode', text: 'The mode you are in: Grind.' },
-      { x: 240, y: 166, r: 40, title: 'Grind by weight', text: 'With a scale connected, switch to grinding to a target weight.' },
+      { x: 240, y: 166, r: 45, title: 'Grind by weight', text: 'With a scale connected, switch to grinding to a target weight.' },
       { x: 120, y: 247, r: 26, title: 'Grind by time', text: 'Grind for a fixed time.' },
-      { x: 240, y: 247, r: 60, title: 'Grind target', text: 'Use - and + to set the time (or weight).' },
+      { x: 180, y: 247, r: 25, title: 'Lower', text: 'Lower the grind time (or weight).' },
+      { x: 268, y: 247, r: 40, title: 'Grind target', text: 'The grind time (or weight).' },
+      { x: 360, y: 247, r: 25, title: 'Raise', text: 'Raise the grind time (or weight).' },
       { x: 240, y: 375, r: 32, title: 'Start', text: 'Starts the grinder.' },
       swipeUp,
       ...gauges,
@@ -186,4 +234,4 @@ export const SCREENS: Record<ScreenId, ScreenInfo> = {
 };
 
 /** Screens the "Take me to" buttons can navigate to, in menu order. */
-export const NAV_TARGETS: ScreenId[] = ['standby', 'menu', 'brew', 'profile', 'steam', 'water', 'grind'];
+export const NAV_TARGETS: ScreenId[] = ['standby', 'menu', 'info', 'brew', 'profile', 'steam', 'water', 'grind'];

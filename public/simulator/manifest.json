@@ -4,7 +4,7 @@
   "websimRepo": "https://github.com/pavelfeldman/gaggimate",
   "websimCommit": "b0c5281f0d8c29c7770a80692542dfaae56c00a5",
   "emsdk": "6.0.13",
-  "builtAt": "2026-11-28T12:47:26.003Z",
+  "builtAt": "2026-11-28T12:59:47.981Z",
   "files": {
     "src/host/BleLink.js": "fb4bbb95fa86df2aa269d3d407f4242fa591d782a4b809726acfea06478be4fb",
     "src/host/Simulation.js": "b75a67b1858e6934c7f562197cb92dd8a8073810a63ff7b278a9e4038fc0eede",
@@ -16,7 +16,7 @@
     "wasm/controller.mjs": "49b791b4c245ce2186d8f1950c8520927a6ce7849beb8892688a42175172e97b",
     "wasm/controller.wasm": "c3c38615cc415c4fda06221c2ae64fc03a51ae8502688e23abd68af991fdc6aa",
     "wasm/display.mjs": "ac1490e40a49c9fa8077f3dc26d2da6d6aa75e09d17a7d8afb1df0f07fe18ff4",
-    "wasm/display.wasm": "8ea02064ca24858b8478d843e76e5df1210f552c5fad13ac9e6a3aa655f39d06",
+    "wasm/display.wasm": "d7e8079cf499d9ae2d9542c23203faa575811da4dd837dfc55062a3d49134a08",
     "wasm/seed-profiles.json": "8c7b7f372dd71a34b568e8cfda9bc008ca28034f43f83305679be34ce0a64e18"
   }
 }

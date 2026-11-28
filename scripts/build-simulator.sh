@@ -122,7 +122,7 @@ shopt -u nullglob
 # Commit the overlay + patches and move the tag onto that commit, so the firmware's version string
 # (git describe in wasm/build.sh) reads the plain release tag instead of "$FW_TAG-dirty". Local only.
 git -C "$FW" add -A
-git -C "$FW" -c user.name="simulator build" -c user.email="simulator-build@localhost"   commit -q -m "websim overlay and simulator/patches for $FW_TAG"
+git -C "$FW" -c user.name="simulator build" -c user.email="simulator-build@localhost" commit -q -m "websim overlay and simulator/patches for $FW_TAG"
 git -C "$FW" tag -f "$FW_TAG" >/dev/null
 
 log "Third-party sources"

@@ -44,7 +44,12 @@ with a `vX.Y.Z` tag. Changes to this folder or the scripts get a build-and-test 
 scripts/build-simulator.sh            # tag from source.json
 scripts/build-simulator.sh --tag v1.10.0
 node scripts/check-simulator-release.mjs [--write]   # is there a newer release?
+node scripts/simulator-screens.mjs [outDir] [--hotspots]   # every screen as PNG (default .simulator-screens/)
 ```
+
+After an update, render the screens with `--hotspots` and check the hotspot coordinates in
+`src/components/touchscreen/screens.ts` against them. The welcome screen is not covered: patch 0007
+makes the simulator boot past it, so its coordinates were measured on a build without that patch.
 
 Needs git, Node 22+, Python 3 with `protobuf` and `grpcio-tools`, `cmake` and `ninja` (both can come
 from `pip install cmake ninja`), and [emsdk](https://emscripten.org/docs/getting_started/downloads.html)
@@ -67,6 +72,7 @@ reports the plain version (e.g. `v1.10.0`, not `v1.10.0-dirty`).
 | `0004-websim-firmware-v1.10` | websim predates v1.10.0. v1.10 adds a wired UART link next to BLE (`LinkSelector`, UART transport and OTA): websim now builds those files, with an unwired `Serial1` and a stub `Update`, so the session stays on the simulated BLE link. Also: `setSearchEnabled` / `setAdvertisingEnabled` and a no-op `BleOtaSender` on the simulated transports; LEDC no-ops (`PwmLight`); `xQueueOverwrite`; a `uint8_t` `Wire::requestFrom` overload; the controller's peripherals are `unique_ptr` now (`controller_inspect.cpp`); the machine-profile schema header is generated before the build; the controller links the `Preferences` shim; the desktop sim's scale globals are defined for `blescale_stub.cpp`. |
 | `0005-display-screen-export` | Adds `gm_inspect_display_screen()` to the display module and `Simulation.displayScreen()`: the active screen as a stable id, so the docs need not guess it from pixels. |
 | `0006-websim-fiber-stack-alignment` | websim bug (not v1.10-specific): firmware task stacks came from `malloc` (8-byte aligned), but clang assumes a 16-byte aligned stack. musl's `fwrite` then built a wrong `iovec` and spun forever when the shot history flushed a long shot (websim's "denser puck" test hung). Task stacks now use `aligned_alloc(16, …)`. |
+| `0007-sim-setup-done` | v1.10 boots a fresh flash into the first-run welcome screen until the setup wizard is done. The docs show a configured machine, so `gm_display_prepare` (which already presents Wi-Fi as configured) also marks the setup as done; the display then boots to Standby. |
 
 `displayScreen()` returns one of `standby`, `brew`, `status`, `menu`, `steam`, `water`, `grind`, `info`,
 `profile` (profile selection) or `welcome` (first-run welcome screen), or `''` while the UI is not up

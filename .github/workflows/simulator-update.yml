@@ -83,6 +83,11 @@ jobs:
           else
             result="$(node scripts/check-simulator-release.mjs --write)"
             echo "$result"
+            error="$(node -e 'console.log(JSON.parse(process.argv[1]).error ?? "")' "$result")"
+            if [ -n "$error" ]; then
+              echo "::error::Release check failed: $error"
+              exit 1
+            fi
             available="$(node -e 'console.log(JSON.parse(process.argv[1]).updateAvailable)' "$result")"
             echo "build=$available" >> "$GITHUB_OUTPUT"
             echo "update=$available" >> "$GITHUB_OUTPUT"
@@ -192,8 +197,9 @@ jobs:
             public/simulator/**
           delete-branch: true
 
+  # Also covers a failed pull-request job (then build has no failed step).
   report-failure:
-    needs: build
+    needs: [build, pull-request]
     if: failure() && github.event_name == 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -209,7 +215,7 @@ jobs:
           script: |
             const title = `Touchscreen simulator: build failed for GaggiMate ${process.env.TAG || 'latest release'}`;
             const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            const step = process.env.FAILED_STEP || 'unknown step';
+            const step = process.env.FAILED_STEP || 'Open or update the pull request';
             const { data: open } = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', per_page: 100 });
             const existing = open.find(i => i.title === title && !i.pull_request);
             if (existing) {
