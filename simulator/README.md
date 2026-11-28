@@ -18,8 +18,9 @@ do not edit by hand).
 3. Apply `patches/*.patch` with `git apply` (the build stops if one does not apply).
 4. Clone lvgl, ArduinoJson, nanopb and PSM into `websim/wasm/third_party/` at the pinned versions.
 5. Build both `.wasm` modules and the TypeScript host, then run websim's own `npm test`.
-6. Copy `src/host/Simulation.js` and everything it imports (`host/`, `physics/`, `platform/`), the two
-   firmware modules and `seed-profiles.json` to `public/simulator/`, with `manifest.json` (firmware
+6. From websim's build output, copy `src/host/Simulation.js` and everything it imports (`host/`,
+   `physics/`, `platform/`) to `public/simulator/src/`, and the two firmware modules and
+   `seed-profiles.json` to `public/simulator/wasm/`, with `manifest.json` (firmware
    tag + commit, websim commit, Emscripten version, build time, sha256 per file) and
    `LICENSE-NOTICE.md`.
 
@@ -66,6 +67,8 @@ reports the plain version (e.g. `v1.10.0`, not `v1.10.0-dirty`).
 
 ## Patches
 
+File names in this table are in the firmware / websim checkout (`.simulator-build/firmware/`), not in this repo.
+
 | Patch | Why |
 |---|---|
 | `0001-wasm-transport-includes` | Same as in the websim fork: with `GAGGIMATE_WASM`, `GaggiMateClient.h` / `GaggiMateServer.h` include websim's `WasmBleTransport.h` instead of the NimBLE transports (and the BLE OTA sender). |
@@ -81,6 +84,19 @@ reports the plain version (e.g. `v1.10.0`, not `v1.10.0-dirty`).
 or for any other screen.
 
 Fixes worth sharing go back to the websim fork.
+
+## Editing the explanations
+
+The texts and hotspots shown on the interactive touchscreen are in `src/components/touchscreen/screens.ts`:
+per screen a title, intro, anchor and hotspots (`x`, `y`, `r` in 480x480 display pixels). To check
+hotspot positions, run `node scripts/simulator-screens.mjs --hotspots`; it writes PNGs to the git-ignored
+`.simulator-screens/` folder. `--hotspots` needs Node 22.18+ because it imports `screens.ts` directly.
+An anchor must match a heading on `src/pages/docs/usage-touchscreen.mdx`; the tests check this.
+Screen detection and the "Take me to" gestures live in `src/components/touchscreen/logic.ts`.
+
+Tests: `npm test` (vitest). The page-heading tests read `dist/` and are skipped when it is missing, so
+run `npm run build` first; CI builds before testing.
+`npm run test:simulator` runs only the firmware integration test.
 
 ## License
 
