@@ -1,7 +1,7 @@
 // Unit tests for the pure touchscreen logic (src/components/touchscreen/logic.ts) and the integrity of
 // the screen data (screens.ts).
 import { describe, expect, it } from 'vitest';
-import { BADGE_RADIUS, DISPLAY_SIZE, badgePosition, detectScreen, hotspotAt, nextGesture, toPanel } from '../src/components/touchscreen/logic';
+import { BADGE_RADIUS, DISPLAY_SIZE, badgePosition, detectScreen, hotspotAt, nextGesture, screenForAnchor, toPanel } from '../src/components/touchscreen/logic';
 import { NAV_TARGETS, SCREENS, type Hotspot, type ScreenId } from '../src/components/touchscreen/screens';
 
 const FIRMWARE_IDS: ScreenId[] = ['welcome', 'standby', 'menu', 'info', 'brew', 'profile', 'status', 'steam', 'water', 'grind'];
@@ -143,6 +143,11 @@ describe('badgePosition', () => {
     const [bx, by] = at(165, 272, 50);
     expect(bx).toBeCloseTo(195);
     expect(by).toBeCloseTo(242);
+  });
+
+  it('uses an explicit badge position when the hotspot has one (clamped to the display)', () => {
+    expect(badgePosition({ x: 100, y: 410, r: 50, badge: [100, 410] })).toEqual([100, 410]);
+    expect(badgePosition({ x: 240, y: 36, r: 40, badge: [236, 2] })).toEqual([236, 14]);
   });
 
   it('accepts a full Hotspot (only x, y and r matter)', () => {
@@ -302,5 +307,17 @@ describe('screens.ts data integrity', () => {
 
   it("'other' has no hotspots", () => {
     expect(SCREENS.other.hotspots).toEqual([]);
+  });
+});
+
+describe('screenForAnchor', () => {
+  it('maps every screen anchor back to its screen', () => {
+    for (const id of ALL_IDS) if (SCREENS[id].anchor) expect(screenForAnchor(SCREENS[id].anchor)).toBe(id);
+  });
+
+  it('returns null for unknown or empty anchors', () => {
+    expect(screenForAnchor('')).toBeNull();
+    expect(screenForAnchor('simulator')).toBeNull();
+    expect(screenForAnchor('written-guide')).toBeNull();
   });
 });

@@ -6,14 +6,16 @@
 //
 // The simulator runtime is a pinned build vendored into public/simulator/ by scripts/build-simulator.sh
 // (see simulator/README.md).
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import poster from '../../assets/images/ScreenUiDescriptions/01_standbyscreen.png';
-import { BADGE_RADIUS, DISPLAY_SIZE as SIZE, badgePosition, detectScreen, hotspotAt, nextGesture, toPanel } from './logic';
+import { BADGE_RADIUS, DISPLAY_SIZE as SIZE, badgePosition, detectScreen, hotspotAt, nextGesture, screenForAnchor, toPanel } from './logic';
 import { NAV_TARGETS, SCREENS, type ScreenId } from './screens';
 
 const SIM_BASE = '/simulator/';
 /** Scripted gestures towards a "Take me to" target before giving up. */
 const NAV_MAX_GESTURES = 8;
+/** Simulation speed while a "Take me to" button navigates (the display is frozen meanwhile). */
+const NAV_SPEEDUP = 6;
 /** Simulated time a "Take me to" may take, including waiting for the boot to finish. */
 const NAV_TIMEOUT_MS = 25000;
 
@@ -47,6 +49,22 @@ interface TouchAction {
   pressed: boolean;
 }
 
+/**
+ * The written guide of each screen, rendered once by the docs page from guide/<screenId>.md and passed in as
+ * Astro slots named after the screen ids (the same files feed the page's "Written guide" section).
+ */
+export type Guides = Partial<Record<Exclude<ScreenId, 'other'>, ReactNode>>;
+
+type Tab = 'parts' | 'guide';
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'parts', label: 'Parts' },
+  { id: 'guide', label: 'Full guide' },
+];
+
+/** Prose styling for the guide text (the component is not-prose, so the site's prose classes do not reach it). */
+const GUIDE_PROSE =
+  'text-sm leading-relaxed text-gray-700 [&_p]:my-3 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ul_ul]:my-1 [&_li]:my-1 [&_strong]:font-semibold [&_strong]:text-gray-900 [&_a]:font-semibold [&_a]:text-amber-700 [&_a]:underline';
+
 type Status = 'idle' | 'loading' | 'running' | 'error' | 'unsupported';
 
 /** Which explanation to show for what the simulated display shows now. */
@@ -59,7 +77,7 @@ function prefersExplainOnly(): boolean {
   return typeof window !== 'undefined' && window.matchMedia('(pointer: coarse), (max-width: 639px)').matches;
 }
 
-export default function TouchscreenSimulator() {
+export default function TouchscreenSimulator(guides: Guides) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const simRef = useRef<Simulation | null>(null);
@@ -78,8 +96,14 @@ export default function TouchscreenSimulator() {
   const [explainOnly, setExplainOnly] = useState(false);
   const [navigating, setNavigating] = useState<ScreenId | null>(null);
   const [navFailed, setNavFailed] = useState<ScreenId | null>(null);
+  const [tab, setTab] = useState<Tab>('parts');
+  const tabRefs = useRef<Record<Tab, HTMLButtonElement | null>>({ parts: null, guide: null });
+  const guideRef = useRef<HTMLDivElement>(null);
 
   const info = SCREENS[screen];
+  const guide = screen === 'other' ? undefined : guides[screen];
+  // The chosen tab stays when the screen changes; a screen without a guide shows Parts.
+  const shownTab: Tab = guide ? tab : 'parts';
 
   useEffect(() => {
     setExplainOnly(prefersExplainOnly());
@@ -185,7 +209,10 @@ export default function TouchscreenSimulator() {
       if (!visibleRef.current || document.hidden) return; // pause off-screen to save CPU
 
       // Advance the simulation in real time, delivering scripted touches when they are due.
-      let todo = Math.floor(real);
+      // While a "Take me to" button is working, the display is frozen and the simulation runs faster,
+      // so the screens passed on the way (e.g. the main menu) are not shown.
+      const navigatingNow = goalRef.current !== null;
+      let todo = Math.floor(real) * (navigatingNow ? NAV_SPEEDUP : 1);
       const budgetEnd = now + 30;
       while (todo > 0 && performance.now() < budgetEnd) {
         const q = queueRef.current;
@@ -196,6 +223,12 @@ export default function TouchscreenSimulator() {
         const chunk = Math.min(10, todo);
         sim.run(chunk);
         todo -= chunk;
+      }
+
+      if (navigatingNow) {
+        navStep(sim);
+        if (goalRef.current) return; // still on the way: keep the display and explanations as they are
+        setScreen(currentScreen(sim));
       }
 
       const frame = sim.frames();
@@ -232,6 +265,39 @@ export default function TouchscreenSimulator() {
 
   // A new screen has other hotspots.
   useLayoutEffect(() => setHovered(null), [screen]);
+
+  // Links in the guide text: a link to another screen's section drives the simulator there, the others
+  // (e.g. the warnings page) open in a new tab.
+  useEffect(() => {
+    guideRef.current?.querySelectorAll('a').forEach(a => {
+      if (!a.getAttribute('href')?.startsWith('#')) {
+        a.target = '_blank';
+        a.rel = 'noopener';
+      }
+    });
+  }, [screen, shownTab, status]);
+  const onGuideClick = (e: React.MouseEvent) => {
+    const a = (e.target as Element).closest('a');
+    const href = a?.getAttribute('href') ?? '';
+    const target = href.startsWith('#') ? screenForAnchor(href.slice(1)) : null;
+    if (!target || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    if (target !== screen) goTo(target);
+  };
+  const onTabKey = (e: React.KeyboardEvent) => {
+    const enabled = TABS.filter(t => t.id === 'parts' || guide);
+    const at = enabled.findIndex(t => t.id === shownTab);
+    const next =
+      e.key === 'ArrowRight' ? (at + 1) % enabled.length
+      : e.key === 'ArrowLeft' ? (at + enabled.length - 1) % enabled.length
+      : e.key === 'Home' ? 0
+      : e.key === 'End' ? enabled.length - 1
+      : -1;
+    if (next < 0) return;
+    e.preventDefault();
+    setTab(enabled[next].id);
+    tabRefs.current[enabled[next].id]?.focus();
+  };
 
   // Pause when scrolled out of view.
   useEffect(() => {
@@ -350,6 +416,45 @@ export default function TouchscreenSimulator() {
 
         {/* Explanations */}
         <div className="min-w-0 flex-1">
+          {running && (
+            <div role="tablist" aria-label="Explanation" onKeyDown={onTabKey} className="mb-4 flex gap-1 border-b border-gray-200">
+              {TABS.map(t => {
+                const disabled = t.id === 'guide' && !guide;
+                return (
+                  <button
+                    key={t.id}
+                    ref={el => {
+                      tabRefs.current[t.id] = el;
+                    }}
+                    type="button"
+                    role="tab"
+                    id={`gm-tab-${t.id}`}
+                    aria-selected={shownTab === t.id}
+                    aria-controls={disabled ? undefined : `gm-panel-${t.id}`}
+                    aria-disabled={disabled || undefined}
+                    disabled={disabled}
+                    tabIndex={shownTab === t.id ? 0 : -1}
+                    onClick={() => setTab(t.id)}
+                    className={`-mb-px rounded-t-lg border-b-2 px-4 py-2 text-sm font-semibold outline-none transition focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                      shownTab === t.id
+                        ? 'border-amber-500 text-gray-900'
+                        : disabled
+                          ? 'cursor-not-allowed border-transparent text-gray-300'
+                          : 'border-transparent text-gray-500 hover:text-gray-900'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          <div
+            role={running ? 'tabpanel' : undefined}
+            id={running ? 'gm-panel-parts' : undefined}
+            aria-labelledby={running ? 'gm-tab-parts' : undefined}
+            hidden={running && shownTab !== 'parts'}
+          >
           <p className="text-xs font-semibold uppercase tracking-wider text-amber-600">
             {running ? 'You are looking at' : 'Interactive touchscreen'}
           </p>
@@ -362,32 +467,59 @@ export default function TouchscreenSimulator() {
               : 'Start the simulator and use the screen just like on your machine: tap, hold and swipe. Hover over (or tap) any part of the screen and this panel explains what it does.'}
           </p>
 
+          {running && info.hotspots.length > 0 && (
+            <ol className="mt-4 space-y-1">
+              {info.hotspots.map((h, i) => (
+                <li
+                  key={i}
+                  tabIndex={0}
+                  onMouseEnter={() => setHovered(i)}
+                  onMouseLeave={() => setHovered(null)}
+                  onFocus={() => setHovered(i)}
+                  onBlur={() => setHovered(null)}
+                  className={`flex cursor-default gap-3 rounded-lg px-2 py-1.5 text-sm outline-none transition focus-visible:ring-2 focus-visible:ring-amber-500 ${hovered === i ? 'bg-amber-50 ring-1 ring-amber-300' : ''}`}
+                >
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-500 text-xs font-bold text-stone-900">
+                    {i + 1}
+                  </span>
+                  <span>
+                    <span className="font-semibold text-gray-900">{h.title}</span>
+                    <span className="text-gray-600"> — {h.text}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
+          </div>
+
+          {running && guide && (
+            <div
+              role="tabpanel"
+              id="gm-panel-guide"
+              aria-labelledby="gm-tab-guide"
+              hidden={shownTab !== 'guide'}
+            >
+              <h3 className="text-xl font-bold text-gray-900">{info.title}</h3>
+              <div
+                ref={guideRef}
+                tabIndex={0}
+                role="region"
+                aria-label={`Full guide: ${info.title}`}
+                onClick={onGuideClick}
+                className={`mt-2 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-amber-500 md:max-h-[26rem] md:overflow-y-auto md:pr-2 ${GUIDE_PROSE}`}
+              >
+                {guide}
+              </div>
+            </div>
+          )}
+
           {running && (
             <>
-              {info.hotspots.length > 0 && (
-                <ol className="mt-4 space-y-1">
-                  {info.hotspots.map((h, i) => (
-                    <li
-                      key={i}
-                      tabIndex={0}
-                      onMouseEnter={() => setHovered(i)}
-                      onMouseLeave={() => setHovered(null)}
-                      onFocus={() => setHovered(i)}
-                      onBlur={() => setHovered(null)}
-                      className={`flex cursor-default gap-3 rounded-lg px-2 py-1.5 text-sm outline-none transition focus-visible:ring-2 focus-visible:ring-amber-500 ${hovered === i ? 'bg-amber-50 ring-1 ring-amber-300' : ''}`}
-                    >
-                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-500 text-xs font-bold text-stone-900">
-                        {i + 1}
-                      </span>
-                      <span>
-                        <span className="font-semibold text-gray-900">{h.title}</span>
-                        <span className="text-gray-600"> — {h.text}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ol>
+              {navigating && (
+                <p className="mt-3 text-sm text-gray-600" role="status">
+                  Taking you to the {SCREENS[navigating].title}…
+                </p>
               )}
-
               <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-gray-100 pt-4 text-sm">
                 <span className="text-gray-500">Take me to:</span>
                 {NAV_TARGETS.map(t => (

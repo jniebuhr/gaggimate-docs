@@ -1,0 +1,36 @@
+---
+// The page's written guide: a native <details>, closed by default. A link or URL hash that points at a
+// heading inside it opens it (the script runs right after the element, so there is no flash).
+---
+<details id="written-guide" class="my-8 rounded-xl border border-gray-200 px-4 py-2">
+  <summary class="cursor-pointer text-lg font-semibold text-slate-900">Written guide (same text as in the simulator)</summary>
+  <slot />
+</details>
+<script is:inline>
+  (function () {
+    var details = document.getElementById('written-guide');
+    function reveal(hash) {
+      var id = '';
+      try {
+        id = decodeURIComponent(hash.slice(1));
+      } catch (e) {
+        return;
+      }
+      var target = id && document.getElementById(id);
+      if (!details || !target || !details.contains(target) || details.open) return;
+      details.open = true;
+      target.scrollIntoView();
+    }
+    reveal(location.hash);
+    window.addEventListener('hashchange', function () {
+      reveal(location.hash);
+    });
+    // A second click on the same link does not change the hash, so open on the click itself.
+    document.addEventListener('click', function (e) {
+      // Links the simulator handles itself (guide links that switch screens) call preventDefault.
+      if (e.defaultPrevented) return;
+      var a = e.target instanceof Element && e.target.closest('a[href^="#"]');
+      if (a) reveal(a.getAttribute('href'));
+    });
+  })();
+</script>

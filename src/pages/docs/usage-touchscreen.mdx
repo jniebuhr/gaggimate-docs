@@ -7,6 +7,41 @@ order: 19
 ---
 
 import TouchscreenSimulator from '../../components/touchscreen/TouchscreenSimulator.tsx';
+import WrittenGuide from '../../components/touchscreen/WrittenGuide.astro';
+import { Content as WelcomeGuide } from '../../components/touchscreen/guide/welcome.md';
+import { Content as StartingGuide } from '../../components/touchscreen/guide/starting.md';
+import { Content as StandbyGuide } from '../../components/touchscreen/guide/standby.md';
+import { Content as MenuGuide } from '../../components/touchscreen/guide/menu.md';
+import { Content as InfoGuide } from '../../components/touchscreen/guide/info.md';
+import { Content as BrewGuide } from '../../components/touchscreen/guide/brew.md';
+import { Content as ProfileGuide } from '../../components/touchscreen/guide/profile.md';
+import { Content as StatusGuide } from '../../components/touchscreen/guide/status.md';
+import { Content as SteamGuide } from '../../components/touchscreen/guide/steam.md';
+import { Content as WaterGuide } from '../../components/touchscreen/guide/water.md';
+import { Content as GrindGuide } from '../../components/touchscreen/guide/grind.md';
+
+Now everything is set up, and ready to go. But what are all these shiny new things on my display? Let me walk you through them.
+
+The quickest way to learn is to try it: the display below runs the real GaggiMate firmware right here in your browser.
+
+### Simulator
+<TouchscreenSimulator client:visible>
+  <div slot="welcome"><WelcomeGuide /></div>
+  <div slot="starting"><StartingGuide /></div>
+  <div slot="standby"><StandbyGuide /></div>
+  <div slot="menu"><MenuGuide /></div>
+  <div slot="info"><InfoGuide /></div>
+  <div slot="brew"><BrewGuide /></div>
+  <div slot="profile"><ProfileGuide /></div>
+  <div slot="status"><StatusGuide /></div>
+  <div slot="steam"><SteamGuide /></div>
+  <div slot="water"><WaterGuide /></div>
+  <div slot="grind"><GrindGuide /></div>
+</TouchscreenSimulator>
+
+The screenshots on this page come from that same simulated machine: a Pro board with a Bluetooth scale connected.
+
+<WrittenGuide>
 
 ## 📘 Table of content.
 
@@ -22,246 +57,72 @@ import TouchscreenSimulator from '../../components/touchscreen/TouchscreenSimula
 - [Water Screen](#water-screen)
 - [Grinder Screen](#grinder-screen)
 
----
-
-
-Now everything is set up, and ready to go. But what are all these shiny new things on my display? Let me walk you through them.
-
-The quickest way to learn is to try it: the display below runs the real GaggiMate firmware right here in your browser.
-
-<TouchscreenSimulator client:visible />
-
-The screenshots on this page come from that same simulated machine: a Pro board with a Bluetooth scale connected.
-
 ### Welcome screen
 
 ![Welcome screen: the Bluetooth icon at the top, "Welcome to GaggiMate", the text "Scan the QR Code to start setting up your machine", a QR code and an arrow pointing right at the bottom.](../../assets/images/ScreenUiDescriptions/10_welcomescreen.png)
 
 The QR code in this picture belongs to the simulated machine, so please scan the one on your own screen.
 
-This will be the very first screen you ever see with your GaggiMate screen, right after installing it.
-
-It is shown every time the screen starts, until you have been through the setup wizard in the web interface. Scan the QR code with your phone to get started:
-
-- Before your Wi-Fi is set up, the QR code connects your phone to the GaggiMate Wi-Fi hotspot, which opens the web interface with the setup wizard.
-- Once the screen is connected to your Wi-Fi, the QR code opens the web interface directly.
-
-When you finish (or skip) the setup wizard, the screen moves on by itself.
-
-At the top you have the same status icons as on the [Standby screen](#standby-screen). If you are not ready to set things up yet, tap the arrow at the bottom to continue to the normal screens. The welcome screen will then be back the next time GaggiMate starts, until the setup is done.
+<WelcomeGuide />
 
 ### GaggiMate Starting...
 
 ![Screen showing the GaggiMate logo, with the text "Starting..." below it.](../../assets/images/ScreenUiDescriptions/00_initscreen.png)
 
-This is the screen you see every time GaggiMate starts up.
-
-It will stay this way until a Bluetooth connection with the controller PCB has been made. The text below the logo tells you what the screen is waiting for, for example "Starting..." or "Waiting for controller...". Touching the screen does nothing yet.
-
-Once connected, you end up on the [Standby screen](#standby-screen), or directly on the [Brew screen](#brew-screen) if you have set the Startup Mode to Brew in the settings of the web interface.
+<StartingGuide />
 
 ### Standby screen
 
 ![Standby screen, showing the Wi-Fi and Bluetooth icons at the top, the GaggiMate logo and a touch symbol.](../../assets/images/ScreenUiDescriptions/01_standbyscreen.png)
 
-This screen is the standby screen. It will be shown when there is a connection to the controller PCB, and the GaggiMate system is in standby mode, meaning that the heater and pump are turned off.
-
-This screen has 3 possible icons in the top section. I'll explain each, going from left to right.
-
-- Wi-Fi symbol. If present, the GaggiMate is connected to a Wi-Fi network, hopefully yours?!
-- Bluetooth icon. This icon is shown when the screen has a Bluetooth connection to the controller PCB.
-- Update icon (a circular arrow). This signifies that there is an update available to either the screen, the controller PCB or both. It will only appear if the screen is connected to the internet.
-
-Once the screen is connected to your Wi-Fi and knows the time, a clock is shown above the GaggiMate logo. The time is set automatically, but you might have to visit the settings page to set the right time zone for you (and pick the 24h format if you like), unless you prefer Italian Espresso Time to be your timezone.
-
-After a while in standby, the screen dims to the Standby Brightness you have chosen in the settings.
-
-If something is wrong, for example a temperature error, a message is shown at the bottom instead of the touch symbol.
-
-When you touch the screen in this mode, it will switch to brew mode.
+<StandbyGuide />
 
 ### Main menu
 
 ![Main menu, showing temperature and pressure gauges, the Brew, Steam, Grind and Water icons, two warning icons and an Info icon in the middle, and a power button at the bottom.](../../assets/images/ScreenUiDescriptions/02_menuscreen.png)
 
-The main menu is used to navigate the different modes that GaggiMate offers. You get here by swiping up on any of the mode screens, or by tapping the arrow at the bottom of them.
-
-This screen has one or two gauges around the menu items. On the Standard version of the GaggiMate system, you will have 1 gauge showing temperature. On the Pro version you will have 2, the left one being temperature, and the right one being pressure.
-
-Around the middle of the screen you will have up to 4 mode symbols in 2 rows.
-
-- **Top row**
-  - Brew mode, on the left.
-  - Steam mode, on the right.
-- **Bottom row**
-  - Grinder mode, on the left. This one is only shown when GaggiMate can switch your grinder: with the Smart Grind plugin (a Tasmota plug), or, on single boiler machines, with the Alt Relay / SSR2 Function set to Grind in the machine settings.
-  - Water mode, on the right. Dual boiler machines do not have this one.
-
-You can click on either of the symbols to enter that mode.
-
-In the very middle you have an Info symbol, which takes you to the [Info screen](#info-screen). Just above it, small warning icons appear when something needs your attention. You can read what each of them means on the [On-screen warnings](/docs/warnings/) page.
-
-At the bottom of the screen you will have a power button symbol. If you press this, your GaggiMate system will enter standby mode.
+<MenuGuide />
 
 ### Info screen
 
 ![Info screen, showing the firmware versions, the IP address and Wi-Fi network, and a QR code labelled "Open WebUI".](../../assets/images/ScreenUiDescriptions/09_infoscreen.png)
 
-You get here by tapping the Info symbol in the middle of the [Main menu](#main-menu). This screen tells you a bit about your GaggiMate.
-
-- **Version**: the firmware version of the screen, followed by the firmware version of the controller PCB.
-- **Network**: the IP address of the screen and the name (SSID) of the Wi-Fi network it is connected to.
-- **Open WebUI**: scan this QR code with your phone to open the web interface. If the screen is not on your Wi-Fi but runs its own GaggiMate hotspot, it says "Join WiFi" instead, and the QR code connects your phone to that hotspot.
-
-To leave, swipe up or tap the arrow at the bottom, and you are back in the main menu.
+<InfoGuide />
 
 ### Brew screen
 
 ![Brew screen, showing the temperature and pressure readings, the scale weight, the selected profile with a profile button and a settings gear, two warning icons and a play button.](../../assets/images/ScreenUiDescriptions/03_brewscreen.png)
 
-This is the brew screen's start image. Some information on this screen changes depending on the board type (Standard or Pro) as well as whether you have a scale connected to your GaggiMate or not.
-
-This screen has one or two gauges around the main information area. On the Standard version of the GaggiMate system, you will have 1 gauge showing temperature. On the Pro version you will have 2, the left one being temperature, and the right one being pressure. On the Pro version the current temperature and pressure are shown as numbers at the top; on the Standard version the layout differs, as only the temperature is shown.
-
-In the top part of the middle section, you have what mode you are in, in this case Brew.
-
-The next section depends on a connection to a scale. If you don't have one connected to GaggiMate, this section will not be visible. With a scale, it shows the weight that is on the scale right now. Press and hold it to tare (zero) the scale. Whether a shot stops by weight or by time is set in the profile: with a scale connected, a profile with a target weight brews by weight, otherwise GaggiMate brews by time.
-
-Below this you will have the selected profile that you are going to brew. On the left of it is a symbol that you can click to go into [profile selection](#profile-selection-screen).
-
-On the right is a settings gear. Click it to adjust the selected profile right here on the screen, the title then changes to "Adjust Profile":
-
-- Temperature, with a minus and a plus icon.
-- Target time, or target weight if the profile brews by weight, again with minus and plus. Next to the target weight is an icon that removes the weight target, so the profile brews by time.
-- At the bottom: a save icon on the left (saves your changes to the profile), a checkmark in the middle (uses the changes without saving them) and a "save as new" icon on the right (saves them as a new profile). The two save icons only become active once you have changed something.
-
-Above the play button, warning icons appear when something needs your attention, for example a flush reminder or a temperature that is not stable yet. You can read about each of them on the [On-screen warnings](/docs/warnings/) page.
-
-Lastly in the middle section, you have a play button. This button has got 2 functions.
-
-- Click to brew
-- Hold to purge
-
-If you short click the button, it will start the selected brew and move to the [Active Brew Screen](#active-brew-screen). If one of the warnings is serious, GaggiMate first shows a "Confirm" box listing the active warnings, where you can go back or start anyway.
-
-If you hold the button, it will purge the brewhead, useful for flushing the portafilter or the shower screen with hot water.
-
-In the very bottom you have an arrow up symbol. If you tap it, or swipe up, it will take you to the main menu.
+<BrewGuide />
 
 ### Profile selection screen
 
 ![Profile selection screen: the profile name at the top, a card with the target temperature, target weight and the number of phases and steps, arrows on both sides and a checkmark at the bottom.](../../assets/images/ScreenUiDescriptions/04_profilescreen.png)
 
-If you clicked on the profile selection button on the brew screen, you will end up here.
-
-This screen holds your currently selected profile, followed by all profiles that are favorited on the web interface's profile page.
-If you look through the profiles, and don't find the profile you expected, then it might be because it is not favorited on the web interface, and you will need to do this first, or change the active profile on the web interface if you just want to brew a one-off on a non-favorited profile.
-
-On top you have the name of the profile you are looking at. It is highlighted if it is the profile that is selected right now.
-
-Below the name you have a card with information about that profile.
-
-- Target temperature
-- Target weight, or target time if the profile brews by time
-- How many phases the brew has got
-- How many steps are in these phases.
-
-For a Pro profile, the card shows a small chart of the profile instead of the phases and steps. If the profile has a picture (this needs an SD card), the picture is shown instead of the card, and a small "i" button switches to the details.
-
-On either side of the card you have arrows pointing left and right. You can either click those, or swipe in either direction to choose the next or previous profile in the list. The left arrow is dimmed when you are at the first profile.
-
-On the bottom of the screen, you have a checkmark. You can click this to select the shown profile, and you are taken back to the brew screen.
-
-There is no arrow at the bottom of this screen, but you can still swipe up to go to the main menu.
+<ProfileGuide />
 
 ### Active brew screen
 
 ![Active brew screen, showing the target temperature and weight, the phase type and step name, a progress bar, the weight and time, and a pause button.](../../assets/images/ScreenUiDescriptions/05_statusscreen.png)
 
-Once you start your brew, you will be met with some information about the current state of the brew.
-
-This screen has one or two gauges around the main information area. On the Standard version of the GaggiMate system, you will have 1 gauge showing temperature. On the Pro version you will have 2, the left one being temperature, and the right one being pressure. In both cases you will have a numeric value of the gauge/gauges current reading.
-
-In the middle section, you will have information about the brew happening.
-
-On top you have target information, with the temperature target being the first, and the weight target (or time target, if you brew by time) being the second.
-
-If you go down a bit further, you have a small grey line that shows what kind of phase the brew is currently in: INFUSION or BREW.
-
-Just under the phase, you have the active step. This line holds the label you have put on this step of the brew when you made the profile in the Profile editor on the web interface.
-
-You will then have a progress bar, showing the progress of the current step, with the current value and the target that this bar represents just below it (in seconds, or in grams if the step has a weight target).
-
-Under the bar you have the weight in the cup (if you have a scale connected) and a timer, showing how long the brew has been running.
-
-Lastly in the middle you have a pause symbol. This stops the current brew and sends you back to the Brew screen described previously.
-
-When the brew is done, the step line says "Finished", the final weight and time are shown, and the pause symbol turns into a checkmark. Click it to go back to the Brew screen.
-
-If you have a Pro board, you can choose to see a live shot chart instead of the progress bar: set the Brew Status Display to Shot Chart in the settings of the web interface.
-
-In the very bottom you have an arrow up symbol. If you tap it, or swipe up, it will take you to the main menu.
+<StatusGuide />
 
 ### Steam screen
 
 ![Steam screen, showing the temperature and pressure readings, a thermometer icon and the steam target temperature with a minus and a plus icon.](../../assets/images/ScreenUiDescriptions/06_steamscreen.png)
 
-The steam screen doesn't show much info, since all that is really needed is temperature control.
-
-This screen has one or two gauges around the main information area. On the Standard version of the GaggiMate system, you will have 1 gauge showing temperature. On the Pro version you will have 2, the left one being temperature, and the right one being pressure. In both cases you will have a numeric value of the gauge/gauges current reading.
-
-In the middle section you will find 2 different rows of information.
-
-The top row shows what screen you are on, steam in this case.
-
-The second shows the current target temperature for your steam setting, as well as a plus and minus icon that lets you adjust the steam target temperature.
-
-There is no play button on this screen. On a single boiler machine, the boiler starts heating up to the steam temperature as soon as you enter this screen. Once it is close to the target, the steam process starts by itself and a steam icon appears at the bottom. If you have set up Steam Pump Assist in the machine settings, the pump will then pump a bit of water into the boiler during the steaming process, to increase pressure and the amount of water available to create steam.
-
-On a dual boiler machine the steam icon at the bottom is always there: click it to switch the steam boiler on or off. While it is off, the target temperature shows "Off".
-
-In the very bottom you have an arrow up symbol. If you tap it, or swipe up, it will take you to the main menu.
+<SteamGuide />
 
 ### Water screen
 
 ![Water screen, showing the temperature and pressure readings, the water target temperature with a minus and a plus icon, and a play button.](../../assets/images/ScreenUiDescriptions/07_waterscreen.png)
 
-Do you fancy a tea? Or maybe just a bit of water for an americano? In that case you would need hot water, and GaggiMate has got you covered here, with the water mode.
-The screen looks very similar to steam, since it is very much the same controls you need here.
-
-This screen has one or two gauges around the main information area. On the Standard version of the GaggiMate system, you will have 1 gauge showing temperature. On the Pro version you will have 2, the left one being temperature, and the right one being pressure. In both cases you will have a numeric value of the gauge/gauges current reading.
-
-In the middle section you will find 3 different rows of information.
-
-The top row shows what screen you are on, water in this case.
-
-The second shows the current target temperature for your water setting, as well as a plus and minus icon that lets you adjust the water target temperature.
-
-On the third and last line on the screen you have the play button, that will run the pump to give you hot water. While the water is running, it turns into a pause button: click it again to stop.
-
-In the very bottom you have an arrow up symbol. If you tap it, or swipe up, it will take you to the main menu.
+<WaterGuide />
 
 ### Grinder screen
 
 ![Grinder screen, showing the scale weight in a box, the grind time with a clock icon and minus and plus icons, and a play button.](../../assets/images/ScreenUiDescriptions/08_grindscreen.png)
 
-Did you want a grinder with grind by weight, but ended up elsewhere? You are in luck, because GaggiMate mated with a Tasmota gives you exactly that.
+<GrindGuide />
 
-All you need for this feature is a grinder that GaggiMate can switch on and off: either plugged into a Tasmota power socket (with the Smart Grind plugin turned on in the web interface), or, on single boiler machines, wired to the Alt Relay / SSR2 of the controller. For grind by weight you also need a scale.
-
-This screen has one or two gauges around the main information area. On the Standard version of the GaggiMate system, you will have 1 gauge showing temperature. On the Pro version you will have 2, the left one being temperature, and the right one being pressure. In both cases you will have a numeric value of the gauge/gauges current reading. This information is not something you would need to worry too much about while grinding.
-
-In the middle section you will find a few pieces of information used for the grind feature.
-
-On top you will find the screen mode, Grind on this screen.
-
-Just below the mode, you will only see something if you have a Bluetooth scale connected to your GaggiMate. If you have a scale connected, you see the weight on the scale in a box. Click the box to choose between Grind by time and Grind by weight (the box lights up when grind by weight is on). Press and hold it to tare the scale.
-
-The next line shows your target, with a minus and a plus icon to change it:
-
-- If you grind by time (clock symbol), it shows for how long the grinder should run once you click the play button. Each click changes it by 1 second.
-- If you grind by weight (scale symbol), it shows the amount of grams it should produce before turning the grinder off. Each click changes it by 0.5 g.
-
-Lastly on the screen, you have a play button that starts the grinder. Click it again if you want to stop the grinder early.
-
-In the very bottom you have an arrow up symbol. If you tap it, or swipe up, it will take you to the main menu.
+</WrittenGuide>

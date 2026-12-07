@@ -87,12 +87,17 @@ Fixes worth sharing go back to the websim fork.
 
 ## Editing the explanations
 
-The texts and hotspots shown on the interactive touchscreen are in `src/components/touchscreen/screens.ts`:
-per screen a title, intro, anchor and hotspots (`x`, `y`, `r` in 480x480 display pixels). To check
+The "Parts" tab of the interactive touchscreen (intro, numbered hotspots and their explanations) is in
+`src/components/touchscreen/screens.ts`: per screen a title, intro, anchor and hotspots (`x`, `y`, `r` in 480x480 display pixels). To check
 hotspot positions, run `node scripts/simulator-screens.mjs --hotspots`; it writes PNGs to the git-ignored
 `.simulator-screens/` folder. `--hotspots` needs Node 22.18+ because it imports `screens.ts` directly.
 An anchor must match a heading on `src/pages/docs/usage-touchscreen.mdx`; the tests check this.
 Screen detection and the "Take me to" gestures live in `src/components/touchscreen/logic.ts`.
+The "Full guide" tab and the page's "Written guide" section share one text per screen, in
+`src/components/touchscreen/guide/<screenId>.md` (plain markdown, no heading or screenshot; links keep their
+`#anchor` or `/docs/...` form). Edit the words only there. `usage-touchscreen.mdx` renders each file once inside the
+`<WrittenGuide>` details and once as a named Astro slot of the simulator island (so a new screen needs a guide file,
+an import, a slot and a section on the page; the tests check this).
 
 Tests: `npm test` (vitest). The page-heading tests read `dist/` and are skipped when it is missing, so
 run `npm run build` first; CI builds before testing.

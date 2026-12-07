@@ -33,13 +33,15 @@ export function hotspotAt(hotspots: Hotspot[], x: number, y: number): number | n
 export const BADGE_RADIUS = 13;
 
 /**
- * Centre of a hotspot's number badge: up and to the right of the hotspot, clamped so the whole badge
+ * Centre of a hotspot's number badge: the hotspot's own `badge` position if it has one, else up and
+ * to the right of the hotspot; clamped so the whole badge
  * stays on the display (14..466 on both axes), also for hotspots at the edge.
  */
-export function badgePosition(h: Pick<Hotspot, 'x' | 'y' | 'r'>): [number, number] {
+export function badgePosition(h: Pick<Hotspot, 'x' | 'y' | 'r' | 'badge'>): [number, number] {
   const min = BADGE_RADIUS + 1;
   const max = DISPLAY_SIZE - BADGE_RADIUS - 1;
   const clamp = (v: number) => Math.min(max, Math.max(min, v));
+  if (h.badge) return [clamp(h.badge[0]), clamp(h.badge[1])];
   return [clamp(h.x + h.r * 0.6), clamp(h.y - h.r * 0.6)];
 }
 
@@ -75,4 +77,11 @@ export function nextGesture(current: ScreenId, target: ScreenId, connected: bool
   if (current === 'brew' && target === 'profile') return tap(80, 272);
   if (current === 'menu') return tap(...(MENU_ICONS[target] ?? [240, 240]));
   return { kind: 'swipeUp' }; // brew, profile, info, steam, water, grind, other: back to the menu
+}
+
+/** The screen whose docs-page section has this anchor (a link inside the written guide), or null. */
+export function screenForAnchor(anchor: string): ScreenId | null {
+  if (!anchor) return null;
+  const hit = Object.entries(SCREENS).find(([, s]) => s.anchor === anchor);
+  return hit ? (hit[0] as ScreenId) : null;
 }
