@@ -1,0 +1,594 @@
+---
+layout: ../../layouts/Layout.astro
+title: DeLonghi Dedica
+description: Step-by-step installation guide for GaggiMate on the DeLonghi Dedica.
+section: Installation
+order: 14.5
+---
+
+import { YouTube } from '@astro-community/astro-embed-youtube';
+import CB from '../../components/Checkbox.astro';
+import Tokens from '../../components/Tokens.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import TOCDrawer from '../../components/TOCDrawer.astro';
+import img_01 from '../../assets/images/dedica/01_kit.jpg';
+import img_02 from '../../assets/images/dedica/02_housing.jpg';
+import img_03 from '../../assets/images/dedica/03_tools.jpg';
+import img_04 from '../../assets/images/dedica/04_machine.jpg';
+import img_05 from '../../assets/images/dedica/05_bottom_screws.jpg';
+import img_06 from '../../assets/images/dedica/06_bottom_plate.jpg';
+import img_07 from '../../assets/images/dedica/07_bottom_inside.jpg';
+import img_08 from '../../assets/images/dedica/08_power_switch.jpg';
+import img_09 from '../../assets/images/dedica/09_water_intake.jpg';
+import img_10 from '../../assets/images/dedica/10_back_screws.jpg';
+import img_11 from '../../assets/images/dedica/11_top_cover.jpg';
+import img_12 from '../../assets/images/dedica/12_top_overview.jpg';
+import img_13 from '../../assets/images/dedica/13_steam_valve_screws.jpg';
+import img_14 from '../../assets/images/dedica/14_plumbing_clip.jpg';
+import img_15 from '../../assets/images/dedica/15_steam_valve_out.jpg';
+import img_16 from '../../assets/images/dedica/16_group_head_screws.jpg';
+import img_17 from '../../assets/images/dedica/17_internals_out.jpg';
+import img_18 from '../../assets/images/dedica/18_internals_overview.jpg';
+import img_19 from '../../assets/images/dedica/19_stock_board.jpg';
+import img_20 from '../../assets/images/dedica/20_remaining_wires.jpg';
+import img_21 from '../../assets/images/dedica/21_thermoblock_in_frame.jpg';
+import img_22 from '../../assets/images/dedica/22_ntc.jpg';
+import img_23 from '../../assets/images/dedica/23_ntc_bracket_screw.jpg';
+import img_24 from '../../assets/images/dedica/24_ntc_removed.jpg';
+import img_25 from '../../assets/images/dedica/25_fuse_screws.jpg';
+import img_26 from '../../assets/images/dedica/26_thermocouple.jpg';
+import img_27 from '../../assets/images/dedica/27_thermocouple_wrench.jpg';
+import img_28 from '../../assets/images/dedica/28_thermocouple_done.jpg';
+import img_28b from '../../assets/images/dedica/28b_fuses_back.jpg';
+import img_28c from '../../assets/images/dedica/28c_thermoblock_back.jpg';
+import img_29 from '../../assets/images/dedica/29_plumbing_parts.jpg';
+import img_30 from '../../assets/images/dedica/30_transducer_fitting.jpg';
+import img_31 from '../../assets/images/dedica/31_cut_hose.jpg';
+import img_32 from '../../assets/images/dedica/32_t_fitting.jpg';
+import img_33 from '../../assets/images/dedica/33_t_fitting_second.jpg';
+import img_34 from '../../assets/images/dedica/34_harness.jpg';
+import img_35 from '../../assets/images/dedica/35_live_wire.jpg';
+import img_36 from '../../assets/images/dedica/36_pliers.jpg';
+import img_37 from '../../assets/images/dedica/37_heater.jpg';
+import img_38 from '../../assets/images/dedica/38_pcb_housing.jpg';
+import img_39 from '../../assets/images/dedica/39_pcb_mounted.jpg';
+import img_40 from '../../assets/images/dedica/40_ssr.jpg';
+import img_41 from '../../assets/images/dedica/41_screen.jpg';
+import img_42 from '../../assets/images/dedica/42_screen_assembled.jpg';
+import img_43 from '../../assets/images/dedica/43_internals_in.jpg';
+import img_44 from '../../assets/images/dedica/44_wires_top.jpg';
+import img_45 from '../../assets/images/dedica/45_heater_extension.jpg';
+import img_46 from '../../assets/images/dedica/46_pressure_wiring.jpg';
+import img_47 from '../../assets/images/dedica/47_pcb_cables.jpg';
+import img_48 from '../../assets/images/dedica/48_ssr_mains.jpg';
+import img_49 from '../../assets/images/dedica/49_pcb_mains.jpg';
+import img_50 from '../../assets/images/dedica/50_pcb_wired.jpg';
+import img_51 from '../../assets/images/dedica/51_zip_ties.jpg';
+import img_52 from '../../assets/images/dedica/52_thermocouple_pcb.jpg';
+import img_53 from '../../assets/images/dedica/53_close_housing.jpg';
+import img_54 from '../../assets/images/dedica/54_housing_screws.jpg';
+import img_55 from '../../assets/images/dedica/55_bottom_reconnect.jpg';
+import img_56 from '../../assets/images/dedica/56_water_intake_back.jpg';
+import img_57 from '../../assets/images/dedica/57_bottom_plate_back.jpg';
+import img_58 from '../../assets/images/dedica/58_knob_and_tray.jpg';
+import img_59 from '../../assets/images/dedica/59_screen_plug.jpg';
+import img_60 from '../../assets/images/dedica/60_setup_qr.jpg';
+import img_61 from '../../assets/images/dedica/61_preset.jpg';
+import img_62 from '../../assets/images/dedica/62_heating_test.jpg';
+import img_63 from '../../assets/images/dedica/63_water_test.jpg';
+import img_64 from '../../assets/images/dedica/64_screen_housing.jpg';
+import img_65 from '../../assets/images/dedica/65_finished.jpg';
+import ribbon from '../../assets/images/screen_ribbon.jpeg';
+
+<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
+<h3 class="my-2">Important Notes</h3>
+
+<strong class="font-bold text-red-700">High Voltage Safety</strong>: Exercise extreme caution when working with high voltage. If you are unsure about any steps, consult a professional technician. <br />
+<strong class="font-bold text-red-700">Follow Local Codes</strong>: Ensure that your work adheres to local electrical codes and standards. <br />
+<strong class="font-bold text-red-700">Documentation</strong>: Keep a record of your wiring setup for future reference and troubleshooting.
+
+</div>
+
+This guide walks you through installing the GaggiMate DeLonghi kit on a DeLonghi Dedica. The Dedica is a compact machine, so the whole core of the machine comes out of its shell, the stock control board and its wiring are removed, and GaggiMate moves into a printed housing that replaces the stock top panel.
+
+Plan for an afternoon. You don't need to solder anything, but you will work on mains wiring and on the machine's plumbing.
+
+{/* TODO: add the video once it is published: <YouTube id="https://youtu.be/VIDEO_ID" /> */}
+
+## Contents
+
+## 1. Preparation
+
+<CB>**Safety First!**
+Unplug your machine to ensure there's no live connections while working on it.
+  Work in a dry environment to prevent electrical hazards.</CB>
+<CB>Let the machine cool down completely and empty the water tank and drip tray.</CB>
+<CB>Read through the entire guide first to make sure any questions will be cleared before the installation. You can always contact us for help or open a help thread on our [Discord](https://discord.gaggimate.eu/).</CB>
+
+#### What's in the kit
+
+<Lightbox src={img_01} width={400} alt="Contents of the GaggiMate DeLonghi kit" />
+
+<CB>Check that you have all the parts of the kit:</CB>
+
+- GaggiMate PCB
+- GaggiMate screen
+- Solid state relay (SSR), which switches the heater
+- Wiring harness
+- M4 thermocouple
+- <Tokens type="pro" icon>Pro</Tokens> Pressure sensor, which reads the brew pressure so GaggiMate can regulate it
+- <Tokens type="pro" icon>Pro</Tokens> Plumbing kit for DeLonghi machines (PTFE hose, hose cutter, angled fitting and T-fitting)
+
+#### Printed housing and screws
+
+<Lightbox src={img_02} width={400} alt="Printed Dedica housing with screws" />
+
+The combined screen and PCB housing holds all GaggiMate components and sits on top of the Dedica in place of the stock top panel. It is not sold in the shop. You receive a voucher code for the 3D model with your purchase and can print it yourself or send it to a printing service. See [Printed Parts](/docs/sourcing-printed-parts) for general printing advice.
+
+<CB>Print or order the Dedica housing.</CB>
+<CB>Get two M3 screws for the PCB and two M4 screws for the SSR.</CB>
+
+#### Tools
+
+<Lightbox src={img_03} width={400} alt="Tools used for the installation" />
+
+<CB>Gather your tools:</CB>
+
+- Screwdriver set with Phillips bits and a **security Torx TX20** bit (the Torx with the hole in the middle)
+- Small spanners or a small adjustable wrench
+- Needle-nose pliers
+- Small flat screwdriver
+- Zip ties and side cutters
+- Insulation tape, heat shrink or insulating housings for spade connectors
+- Double-sided tape
+- A small tray for screws
+- Rubber gloves (they help a lot with the PTFE hose)
+
+#### Flash and check the electronics
+
+<Tokens type="warn" icon>Flash the PCB and the screen **before** you install them. Once the PCB is mounted in the housing its buttons are very hard to reach.</Tokens>
+
+<CB>Follow the [Flashing](/docs/flashing) guide for both the PCB and the screen.</CB>
+
+<Lightbox src={ribbon} width={400} alt="Correctly seated screen ribbon cable" />
+
+<CB>Check that the ribbon cable of the screen is seated and locked like in this picture and that the display is aligned with its frame.</CB>
+<CB>Power the screen over USB and check that you get an image before you stick it together in [step 8](#8-housing-pcb-and-ssr).</CB>
+
+## 2. Opening the Machine
+
+<div className="flex flex-row gap-4">
+  <Lightbox src={img_04} width={400} alt="DeLonghi Dedica before the installation" />
+  <Lightbox src={img_05} width={400} alt="The nine screws on the bottom of the Dedica, marked with arrows" />
+</div>
+
+<CB>Remove everything that is loose: the water tank, the cup tray and the drip tray.</CB>
+<CB>Turn the machine upside down and remove the nine screws on the bottom: seven security Torx screws (red arrows) and the two Phillips screws at the front (yellow arrows). Two of the Torx screws sit next to the power cable, four along the sides and one in the center.</CB>
+
+<Tokens type="info" icon>The screws have different lengths. Keep track of which screw came out of which hole. Filming your own disassembly is an easy way to look it up later.</Tokens>
+
+<div className="flex flex-row gap-4">
+  <Lightbox src={img_06} width={400} alt="Bottom plate of the Dedica" />
+  <Lightbox src={img_07} width={400} alt="Inside the bottom of the Dedica" />
+</div>
+
+<CB>Pull off the bottom plate. The easiest way is to grab it where the cup tray was and pull up. It is held by a few plastic clips.</CB>
+
+In the bottom you now see the power cord with its clamp, the power switch, a grounding wire that goes to the outer frame, and the water intake with the return line of the OPV.
+
+<div className="flex flex-row gap-4">
+  <Lightbox src={img_08} width={400} alt="Bottom of the machine with the power switch released" />
+  <Lightbox src={img_09} width={400} alt="Bottom of the machine with the water intake removed" />
+</div>
+
+<CB>Unscrew the clamp that holds the power cord.</CB>
+<CB>Release the front part of the power switch by squeezing its clips together with needle-nose pliers.</CB>
+<CB>Unplug the grounding wire from the metal frame. The connector has a small tab that you need to push down.</CB>
+<CB>Unscrew the water intake (three Phillips screws) and pull it off its tubes. A few small parts may drop out of it, so keep them with the intake.</CB>
+<CB>Park the two tubes in the two holes next to them. The whole center section will slide out of the shell later and the tubes must not get caught.</CB>
+
+<div className="flex flex-row gap-4">
+  <Lightbox src={img_10} width={400} alt="The two screws at the back of the top panel, marked with arrows" />
+  <Lightbox src={img_11} width={400} alt="Top panel lifted off" />
+</div>
+
+<CB>Turn the machine around and remove the two Phillips screws at the back of the top panel. Keep them, you will reuse them for the printed housing.</CB>
+<CB>Put the machine upright again. Slide the top panel back and lift it up.</CB>
+<CB>Unplug the grounding wire of the top panel and the ribbon cable of the button panel. Pull off the rubber cover first, then pull the ribbon out.</CB>
+
+The stock top panel is not needed anymore.
+
+## 3. Removing the Internals
+
+<Lightbox src={img_12} width={400} alt="View into the machine from the top" />
+
+From the top you can see the thermoblock, the pump with the OPV, the steam valve and, at the bottom, the group head.
+
+#### Steam valve
+
+<div className="flex flex-row gap-4">
+  <Lightbox src={img_13} width={400} alt="The four screws of the steam valve, marked with arrows" />
+  <Lightbox src={img_14} width={400} alt="Clip on a plumbing connection" />
+  <Lightbox src={img_15} width={400} alt="Steam valve removed" />
+</div>
+
+<CB>Pull the two wires off the switch on the steam valve. They are replaced later with a cable that tells GaggiMate when the steam valve is open.</CB>
+<CB>Remove the spring clip on the silicone tube of the steam valve and pull the tube off.</CB>
+<CB>Remove the four Phillips screws that hold the steam valve.</CB>
+<CB>Pull the steam knob out of the side of the machine. Needle-nose pliers help. Don't lose the spring.</CB>
+<CB>Remove the clips on the plumbing connections of the steam valve and pull the hoses out. Then take the steam valve out.</CB>
+
+<Tokens type="info" icon>All plumbing connections in this machine are secured with these small clips. Pull them off with a small screwdriver, pliers or your fingers. The hoses have a small ferrule at the end that the clip holds in place.</Tokens>
+
+#### Group head
+
+<Lightbox src={img_16} width={400} alt="The three screws of the group head, marked with arrows" />
+
+<CB>Remove the three screws that hold the group head: two long ones at the front and a shorter one at the back next to the steam wand.</CB>
+
+<Tokens type="optional" icon>Optional</Tokens> This is a good moment to replace the steam wand. Pull off its hose, remove the C-clip at the bottom and the wand comes out downwards. The wand of the Rancilio Silvia (V1, V2 or V3) fits this machine.
+
+#### Slide out the core
+
+<Lightbox src={img_17} width={400} alt="Core of the machine removed from the shell" />
+
+<CB>Unplug the last grounding wire in the corner of the shell.</CB>
+<CB>Lay the machine on its side, take out the power button and push the core out of the shell. Feed the power cord through as you go.</CB>
+
+Set the shell aside. The next steps happen on the core.
+
+## 4. Stripping the Stock Wiring
+
+<div className="flex flex-row gap-4">
+  <Lightbox src={img_18} width={400} alt="Core of the Dedica with the stock wiring" />
+  <Lightbox src={img_19} width={400} alt="Stock control board" />
+</div>
+
+On the core you find the stock control board, the power switch, the thermoblock under its cover, the group head and the pump.
+
+<CB>Cut the zip ties that hold the stock wiring.</CB>
+<CB>Slide off the plastic cover of the thermoblock.</CB>
+<CB>Unplug all wires from the control board. Some connectors have a small clip that needs to be pushed down.</CB>
+<CB>Remove the control board.</CB>
+<CB>Trace the loose cables to the other end and remove them completely. This includes the flow meter cable, the blue NTC cable and the two thin cables of the steam switch. None of them are used with GaggiMate.</CB>
+
+<Lightbox src={img_20} width={400} alt="Wires that remain in the machine" />
+
+<CB>Check what is left: the two wires from the power switch, the power cord, the two heater wires (black and white), the grounding wires and the NTC.</CB>
+
+<Tokens type="warn" icon>Do not remove any of the green/yellow grounding wires or the thermal fuses. They stay in the machine.</Tokens>
+
+## 5. Installing the Thermocouple
+
+The NTC temperature sensor of the Dedica is replaced with the M4 thermocouple from the kit. It is much easier to do this with the thermoblock out of the frame.
+
+#### Remove the thermoblock
+
+<div className="flex flex-row gap-4">
+  <Lightbox src={img_21} width={400} alt="Thermoblock sitting in the frame" />
+</div>
+
+<CB>Remove the Phillips screw that holds the thermoblock in the frame. Its nut sits loosely in the plastic on the other side and falls out once the screw is loose. Keep it.</CB>
+<CB>Remove the clips of the two plumbing connections on the thermoblock and pull the hoses out. Expect a little water.</CB>
+<CB>Free the heater wires and take the thermoblock out.</CB>
+
+#### Remove the NTC
+
+<div className="flex flex-row gap-4">
+  <Lightbox src={img_23} width={400} alt="Unscrewing the bracket of the NTC" />
+  <Lightbox src={img_24} width={400} alt="NTC and its bracket removed from the thermoblock" />
+</div>
+
+<CB>Remove the small screw of the NTC bracket (it is a bit hard to reach) and take off the bracket together with the NTC.</CB>
+
+<Lightbox src={img_25} width={400} alt="Loosening the screws of the grounding wires and thermal fuses" />
+
+<CB>Loosen the screws of the grounding wires and the thermal fuses next to it and move them aside. This gives you room to work.</CB>
+
+#### Screw in the thermocouple
+
+<div className="flex flex-row gap-4">
+  <Lightbox src={img_26} width={400} alt="Screwing the thermocouple into the hole of the NTC bracket" />
+  <Lightbox src={img_27} width={400} alt="Tightening the thermocouple with a wrench" />
+  <Lightbox src={img_28} width={400} alt="Thermocouple installed in the thermoblock" />
+</div>
+
+<CB>Screw the M4 thermocouple into the threaded hole that held the NTC bracket.</CB>
+
+<Tokens type="warn" icon>Always rotate the wire together with the thermocouple while you screw it in. The wires are sensitive and break if they get twisted. Towards the end use a wrench and tighten it gently.</Tokens>
+
+<Lightbox src={img_28b} width={400} alt="Grounding wires and thermal fuses back on the thermoblock" />
+
+<CB>Screw the grounding wires and the thermal fuses back on exactly as they were.</CB>
+
+#### Put the thermoblock back
+
+<Lightbox src={img_28c} width={400} alt="Thermoblock back in the frame with the thermocouple wire routed to the top" />
+
+<CB>Set the thermoblock back into the frame and route the thermocouple wire along it towards the top.</CB>
+<CB>Hold the nut in place and put the screw of the thermoblock back in.</CB>
+<CB>Route the black and white heater wires out to the side and slide the thermoblock cover back on.</CB>
+
+The hoses of the thermoblock are reconnected in the next steps.
+
+## 6. Plumbing
+
+<Tokens type="pro" icon>Pro</Tokens> This step is only needed if you install the pressure sensor of the Pro kit. Without it, just push the hose back into the thermoblock, secure it with its clip and continue with the [wiring harness](#7-wiring-harness).
+
+<div className="flex flex-row gap-4">
+  <Lightbox src={img_29} width={400} alt="Parts of the plumbing kit" />
+  <Lightbox src={img_30} width={400} alt="Angled fitting on the pressure transducer" />
+</div>
+
+The plumbing kit contains a PTFE hose (the same type that is used in the machine), a hose cutter, an angled fitting for the pressure transducer and a T-fitting that goes into the PTFE line at the thermoblock.
+
+<CB>Screw the angled fitting onto the pressure transducer. There is a gasket inside, so hand tight is enough.</CB>
+
+<div className="flex flex-row gap-4">
+  <Lightbox src={img_31} width={400} alt="Cutting the hose" />
+  <Lightbox src={img_32} width={400} alt="Close-up of the T-fitting in the PTFE line" />
+  <Lightbox src={img_33} width={400} alt="T-fitting installed at the thermoblock" />
+</div>
+
+<CB>Cut the PTFE line of the machine with the hose cutter roughly where it is shown in the picture. Make a straight cut.</CB>
+<CB>Slide a nut of the T-fitting onto one end of the hose, then push the hose onto the barb of the T-fitting until it is fully seated.</CB>
+
+<Tokens type="info" icon>PTFE is very slippery. Rubber gloves and wiggling the hose a little make this a lot easier.</Tokens>
+
+<CB>Rotate the T-fitting so its free port faces inwards, then screw the nut tight.</CB>
+<CB>Repeat this for the other end of the hose.</CB>
+<CB>Push the line back into its connection on the thermoblock and secure it with its clip.</CB>
+<CB>Mount one end of the new PTFE hose on the angled fitting of the pressure transducer in the same way: nut first, then push the hose on and tighten the nut.</CB>
+
+The hose is connected to the T-fitting during [reassembly](#9-reassembly), when you can see how long it needs to be.
+
+## 7. Wiring Harness
+
+<Lightbox src={img_34} width={400} alt="Wiring harness of the kit" />
+
+The harness of the kit contains these cables:
+
+| Cable | Purpose |
+|---|---|
+| <span class="whitespace-nowrap"><Tokens color="brown">Brown</Tokens> harness</span> | Live. Goes from the power switch to the SSR and the PCB. It is <Tokens color="black">black</Tokens> in the pictures of this guide. |
+| <span class="whitespace-nowrap"><Tokens color="blue">Blue</Tokens> harness</span> | Neutral. Goes from the power switch to the heater, the pump and the PCB. It has one extra connector for an optional valve. |
+| <span class="whitespace-nowrap"><Tokens color="green">Green</Tokens> wire</span> | Connects the pump to the PCB. |
+| <span class="whitespace-nowrap"><Tokens color="red">Red</Tokens> wire</span> | Connects the heater to the SSR. |
+| <span class="whitespace-nowrap"><Tokens color="red">Red</Tokens>/<Tokens color="black">black</Tokens> cable</span> | Screen cable. |
+| <span class="whitespace-nowrap"><Tokens color="yellow">Yellow</Tokens>/<Tokens color="black">black</Tokens> cable</span> | Control cable for the SSR. |
+| <span class="whitespace-nowrap"><Tokens color="black">Black</Tokens>/<Tokens color="green">green</Tokens> cable</span> | Steam switch cable. |
+| <span class="whitespace-nowrap">Valve wire</span> | <Tokens type="optional" icon>Optional</Tokens> For a solenoid valve, which is not covered in this guide. |
+
+<Tokens type="info" icon>The harness is shared with the DeLonghi ECP. Two of the wires are only needed for the ECP and a small switch adapter is usually not needed either. You can put those aside.</Tokens>
+
+#### Live and neutral
+
+<div className="flex flex-row gap-4">
+  <Lightbox src={img_35} width={400} alt="Live harness connected to the power switch wire" />
+  <Lightbox src={img_36} width={400} alt="Tightening a loose spade connector with pliers" />
+</div>
+
+<CB>Connect the live wire coming from the power switch to the <Tokens color="brown">brown</Tokens> live harness. Route the harness through to the other side of the core and up towards the top.</CB>
+<CB>Connect the neutral wire coming from the power switch to the <Tokens color="blue">blue</Tokens> neutral harness and route it through to the other side as well.</CB>
+
+<Tokens type="warn" icon>The stock spade connectors often widen when they are pulled off. If a connector feels loose, squeeze it together slightly with needle-nose pliers before you plug it in. A loose connector has a high contact resistance and gets hot. This is especially important for the mains and heater connections.</Tokens>
+
+#### Heater and pump
+
+<Lightbox src={img_37} width={400} alt="Heater wire connected to the neutral harness" />
+
+<CB>Connect the white heater wire to the <Tokens color="blue">blue</Tokens> neutral harness.</CB>
+
+<Tokens type="danger" icon>The heater connectors are not insulated. Cover every bare spade connection with an insulating housing, heat shrink or insulation tape.</Tokens>
+
+<CB>Insulate the connector of the black heater wire too while it is easy to reach. It gets connected in step 9.</CB>
+<CB>Plug the next connector of the <Tokens color="blue">blue</Tokens> neutral harness onto one terminal of the pump.</CB>
+<CB>Plug the <Tokens color="green">green</Tokens> wire onto the other terminal of the pump.</CB>
+<CB>Route all remaining wire ends up to the top of the core.</CB>
+
+## 8. Housing, PCB and SSR
+
+<div className="flex flex-row gap-4">
+  <Lightbox src={img_38} width={400} alt="Empty printed housing before the PCB goes in" />
+  <Lightbox src={img_39} width={400} alt="PCB screwed into the housing" />
+  <Lightbox src={img_40} width={400} alt="SSR mounted in the housing" />
+</div>
+
+<CB>Slide the flashed PCB into the groove of the printed housing, align it with the screw holes and fasten it with the two M3 screws.</CB>
+<CB>Mount the SSR with the two M4 screws. The low voltage control side (terminals 3 and 4) must face the PCB.</CB>
+
+#### Assemble the screen
+
+<div className="flex flex-row gap-4">
+  <Lightbox src={img_41} width={400} alt="GaggiMate screen as delivered" />
+  <Lightbox src={img_42} width={400} alt="Assembled screen" />
+</div>
+
+The display and its board are not stuck together from the factory. Use the pull tab to handle the display.
+
+<CB>Make sure you have flashed the screen and seen an image on it (see [Preparation](#1-preparation)).</CB>
+<CB>Remove the backing of the adhesive strips and stick the display down as straight and centered as possible.</CB>
+
+Put the screen aside. It is installed last.
+
+## 9. Reassembly
+
+<div className="flex flex-row gap-4">
+  <Lightbox src={img_43} width={400} alt="Core back in the shell" />
+  <Lightbox src={img_44} width={400} alt="Wires sorted at the top of the machine" />
+</div>
+
+<CB>Feed the power cord into the shell first, then slide the core back in. Keep all wires for GaggiMate at the top and thread the steam wand through its opening.</CB>
+<CB>Screw the group head back in: the two long screws at the front, the short one at the back next to the steam wand.</CB>
+<CB>Plug the grounding wire back onto the frame in the corner of the shell.</CB>
+<CB>Sort the wires at the top: the live branch for the SSR, the live, neutral and pump wires for the PCB and the spare neutral connector for an optional valve.</CB>
+
+<Tokens type="info" icon>One grounding connector stays unused. It belonged to the stock top panel. Tuck it to the side.</Tokens>
+
+#### Heater wire
+
+<Lightbox src={img_45} width={400} alt="Heater wire extended with the red wire" />
+
+<CB>Extend the black heater wire with the <Tokens color="red">red</Tokens> wire of the harness so it reaches the SSR. Make sure this connection is insulated.</CB>
+
+#### Steam valve
+
+<CB>Put the four screws into the steam valve first, they are hard to insert once it is in place. Then set the valve back and screw it down.</CB>
+<CB>Push the hoses back into the steam valve and into the thermoblock and secure every connection you opened with its clip.</CB>
+<CB>Bring the steam wand into the position you like. Then put the silicone tube back onto the steam valve and secure it with its spring clip.</CB>
+
+<Tokens type="info" icon>The tube pulls the steam wand towards a neutral position, especially with a Silvia wand. Setting the position before the tube goes on keeps the wand where you want it.</Tokens>
+
+#### Pressure sensor
+
+<Tokens type="pro" icon>Pro</Tokens>
+
+<Lightbox src={img_46} width={400} alt="Pressure sensor in the printed housing, wired to the PCB" />
+
+<CB>Remove the protective sleeves from the wire ends of the pressure sensor.</CB>
+<CB>Push down the lever of each terminal and insert the wires into the pressure sensor terminal of the PCB: <Tokens color="red">red</Tokens> in the rightmost position, <Tokens color="green">green</Tokens> next to it. On PCB revision 1.1 leave the next position empty and put <Tokens color="black">black</Tokens> in the leftmost position.</CB>
+
+<Tokens type="info" icon>Twisting the strands makes them easier to insert. Push the wires all the way in so no bare copper sticks out. Compare with the [Pinout](/docs/pinout) of your board revision.</Tokens>
+
+<CB>Clip the pressure sensor into its holder in the housing.</CB>
+<CB>Hold the housing where it will sit and plan the route of the PTFE hose to the T-fitting. A small loop is fine.</CB>
+<CB>Cut the hose to length. Leave enough slack so you can still lift the housing off later.</CB>
+<CB>Slide the nut onto the hose, push the hose onto the T-fitting and tighten the nut.</CB>
+
+#### Steam switch
+
+<CB>Plug the <Tokens color="black">black</Tokens>/<Tokens color="green">green</Tokens> steam switch cable onto the two terminals of the switch on the steam valve. The orientation does not matter. Make sure both connectors are insulated.</CB>
+
+## 10. Connecting GaggiMate
+
+#### Low voltage cables
+
+<Lightbox src={img_47} width={400} alt="Screen, SSR and steam switch cables plugged into the PCB" />
+
+<CB>Route the <Tokens color="red">red</Tokens>/<Tokens color="black">black</Tokens> screen cable through the screen opening of the housing and plug its other end into the screen port of the PCB.</CB>
+<CB>Plug the <Tokens color="yellow">yellow</Tokens>/<Tokens color="black">black</Tokens> SSR cable into the port right next to it.</CB>
+<CB>Plug the steam switch cable into the port next to the pressure sensor terminal. A small screwdriver helps to push it down.</CB>
+
+#### SSR
+
+<Lightbox src={img_48} width={400} alt="Wiring of the SSR" />
+
+<CB>Connect the SSR cable to the control side of the SSR: <Tokens color="yellow">yellow</Tokens> on terminal 3 (+), <Tokens color="black">black</Tokens> on terminal 4 (−).</CB>
+
+<Tokens type="warn" icon>The SSR will not switch if these two are swapped.</Tokens>
+
+<CB>Connect the <Tokens color="red">red</Tokens> heater wire and the <Tokens color="brown">brown</Tokens> live wire to terminals 1 and 2 on the other side of the SSR. On this side the order does not matter.</CB>
+<Tokens type="info" icon>The wires of the kit have fork terminals, so you only need to loosen the screws of the SSR. The pictures show ring terminals from a sample harness.</Tokens>
+
+<CB>Put the cover of the SSR back on.</CB>
+
+#### Mains terminals of the PCB
+
+<div className="flex flex-row gap-4">
+  <Lightbox src={img_49} width={400} alt="Mains terminals of the PCB" />
+  <Lightbox src={img_50} width={400} alt="PCB and SSR fully wired" />
+</div>
+
+<CB>Push down the lever of each terminal and insert the wires: <Tokens color="brown">brown</Tokens> live into **L** (the first terminal), <Tokens color="blue">blue</Tokens> neutral into **N**, <Tokens color="green">green</Tokens> pump wire into the pump terminal.</CB>
+
+<Tokens type="danger" icon>Make sure the wires are fully inserted and no strands stick out or touch a neighbouring terminal. A short here is dangerous.</Tokens>
+
+<Tokens type="optional" icon>Optional</Tokens> If you install a solenoid valve, its red wire goes into the remaining free terminal.
+
+<CB>Clip the pressure sensor back into the housing if you took it out.</CB>
+
+<Lightbox src={img_51} width={400} alt="Wires tidied with zip ties" />
+
+<CB>Tidy the wires with a few zip ties and cut off the ends. This makes it much easier to close the housing.</CB>
+
+#### Thermocouple
+
+<Lightbox src={img_52} width={400} alt="Close-up of the thermocouple wires in the terminal of the PCB" />
+
+<CB>Connect the thermocouple to the thermocouple terminal of the PCB. With the housing lying as in the picture, the <Tokens color="red">red</Tokens> wire (+) goes into the upper terminal and the <Tokens color="blue">blue</Tokens> wire (−) into the lower one. Make sure both screws are tight.</CB>
+
+<Tokens type="info" icon>If you are unsure which terminal is which, compare with the [Pinout](/docs/pinout) of your board.</Tokens>
+
+#### Close the housing
+
+<div className="flex flex-row gap-4">
+  <Lightbox src={img_53} width={400} alt="Printed housing on the machine" />
+  <Lightbox src={img_54} width={400} alt="Fastening the printed housing, the arrow marks the screw" />
+</div>
+
+<CB>Set the housing onto the machine and slide it to the front. It fits in the same way as the stock top panel. Wiggle it into place and make sure no wire is pinched.</CB>
+<CB>Fasten it with the two screws of the stock top panel.</CB>
+
+## 11. Closing the Machine
+
+<div className="flex flex-row gap-4">
+  <Lightbox src={img_55} width={400} alt="Grounding wire and power switch reconnected on the bottom" />
+  <Lightbox src={img_56} width={400} alt="Water intake back in place" />
+  <Lightbox src={img_57} width={400} alt="Bottom plate back on" />
+</div>
+
+<CB>Turn the machine upside down. Plug the grounding wire back onto the frame and clip the power switch back in.</CB>
+<CB>Route the power cord as it was before and screw its clamp back on.</CB>
+<CB>Put the water intake back. Check that its insert is aligned and the rubber seal is in place, then fasten it with its three screws.</CB>
+<CB>Push the two tubes back onto the water intake.</CB>
+<CB>Push the bottom plate back on.</CB>
+<CB>Put the screws back into their original positions: the short screws at the front, the security Torx screws in the other positions. Start with the one in the center, it also aligns the core of the machine.</CB>
+
+<div className="flex flex-row gap-4">
+  <Lightbox src={img_58} width={400} alt="Steam knob and drip tray back on the machine" />
+  <Lightbox src={img_59} width={400} alt="Screen plugged in and resting on top of the machine" />
+</div>
+
+<CB>Put the machine upright. Push the power button and the steam knob back in and put the drip tray back.</CB>
+<CB>Plug the screen cable into the screen and rest the screen on top of the housing for now.</CB>
+
+## 12. First Start
+
+<CB>Review all connections one last time. There must be no exposed connectors, no loose wires and no pinched wires.</CB>
+<CB>Plug in the machine and turn it on.</CB>
+
+<div className="flex flex-row gap-4">
+  <Lightbox src={img_60} width={400} alt="Setup screen with QR code" />
+  <Lightbox src={img_61} width={400} alt="Selecting the DeLonghi Dedica preset" />
+  <Lightbox src={img_62} width={400} alt="Heating test" />
+</div>
+
+On the first start GaggiMate boots into the setup screen.
+
+<CB>Scan the QR code on the screen with your phone. It joins the Wi-Fi network of GaggiMate and opens the setup page.</CB>
+<CB>Select **DeLonghi Dedica** as your machine and apply the preset.</CB>
+<CB>Run the heating test. GaggiMate heats the thermoblock for a moment and checks that the temperature rises.</CB>
+
+<Tokens type="info" icon>The pressure test is not very useful on a Dedica because of the spring valve in the group head. You can skip it.</Tokens>
+
+<CB>Pick the plugins you want, for example smart dosing, the wake-up schedule, HomeKit or Smart Grind. The boiler refill plugin is not needed on this machine.</CB>
+<CB>Enter your Wi-Fi credentials and choose a first profile.</CB>
+
+More details on the setup are in [First Start](/docs/usage-first-start) and [Configuration](/docs/usage-configuration).
+
+## 13. Test and Final Touches
+
+<Lightbox src={img_63} width={400} alt="Water running from the group head" />
+
+<CB>Fill the water tank and put a cup under the group head.</CB>
+<CB>Go to the home screen, switch to brew mode and let the machine heat up.</CB>
+<CB>Run some water. The pump should run, the pressure should build up and water should come out of the group head.</CB>
+<CB>Turn the machine off and unplug it. Check the T-fitting and all connections you opened for leaks.</CB>
+
+#### Mount the screen
+
+<div className="flex flex-row gap-4">
+  <Lightbox src={img_64} width={400} alt="Screen in front of the opening of the housing" />
+  <Lightbox src={img_65} width={400} alt="Finished DeLonghi Dedica with GaggiMate" />
+</div>
+
+<CB>Shorten the slack of the screen cable with a zip tie and push the screen into the front of the housing.</CB>
+<CB>If the screen sits loosely in your print, fix it with a bit of double-sided tape. Turn the screen on first so you can align the image, then stick it down.</CB>
+
+### Congratulations
+
+You have now finished setting up your DeLonghi Dedica with GaggiMate and can start making coffee.
+To check more tasks on your first startup go to [First Start](/docs/usage-first-start).
+If you encounter any problems during the installation check our [Troubleshooting guide](/docs/troubleshooting) or open a help thread in #gaggimate-help on [Discord](https://discord.gaggimate.eu/).
+
+<TOCDrawer />
