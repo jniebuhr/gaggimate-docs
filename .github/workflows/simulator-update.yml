@@ -1,0 +1,233 @@
+# Keeps the interactive touchscreen simulator (public/simulator/) on the latest GaggiMate release.
+#
+# - Weekly / manual run: if a newer full firmware release exists (or a tag is given), rebuild the
+#   simulator from it and open or update a pull request. A failed scheduled build opens an issue.
+# - Push / pull request touching the pipeline: build and test only (validation, no pull request).
+#
+# The build (which runs third-party code: firmware, websim, npm packages) has a read-only token; only
+# the small jobs after it get write access. See simulator/README.md.
+name: Simulator update
+
+on:
+  schedule:
+    - cron: "23 5 * * 1" # Mondays 05:23 UTC
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Firmware release tag to build (vX.Y.Z); empty = latest release, only if newer"
+        required: false
+        default: ""
+  push:
+    paths:
+      - "simulator/**"
+      - "scripts/build-simulator.sh"
+      - "scripts/check-simulator-release.mjs"
+      - ".github/workflows/simulator-update.yml"
+  pull_request:
+    paths:
+      - "simulator/**"
+      - "scripts/build-simulator.sh"
+      - "scripts/check-simulator-release.mjs"
+      - ".github/workflows/simulator-update.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: simulator-update-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  EMSDK_VERSION: "6.0.13"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      update: ${{ steps.check.outputs.update }}
+      tag: ${{ steps.check.outputs.tag }}
+      websim: ${{ steps.check.outputs.websim }}
+      failed_step: ${{ steps.failed.outputs.step }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+
+      # Push / pull request: validate the pipeline with the pinned tag. Schedule / manual: look for a
+      # newer release (or take the given tag) and write it to source.json.
+      - name: Check for a new firmware release
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = push ] || [ "$EVENT" = pull_request ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+            echo "update=false" >> "$GITHUB_OUTPUT"
+          elif [ -n "$INPUT_TAG" ]; then
+            if ! [[ "$INPUT_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::Tag '$INPUT_TAG' is not a full release tag (vX.Y.Z); nightlies and prereleases are not built."
+              exit 1
+            fi
+            node -e 'const fs = require("fs"); const p = "simulator/source.json"; const s = JSON.parse(fs.readFileSync(p, "utf8")); s.firmware.tag = process.argv[1]; fs.writeFileSync(p, JSON.stringify(s, null, 2) + require("os").EOL);' "$INPUT_TAG"
+            echo "build=true" >> "$GITHUB_OUTPUT"
+            echo "update=true" >> "$GITHUB_OUTPUT"
+          else
+            result="$(node scripts/check-simulator-release.mjs --write)"
+            echo "$result"
+            error="$(node -e 'console.log(JSON.parse(process.argv[1]).error ?? "")' "$result")"
+            if [ -n "$error" ]; then
+              echo "::error::Release check failed: $error"
+              exit 1
+            fi
+            available="$(node -e 'console.log(JSON.parse(process.argv[1]).updateAvailable)' "$result")"
+            echo "build=$available" >> "$GITHUB_OUTPUT"
+            echo "update=$available" >> "$GITHUB_OUTPUT"
+          fi
+          echo "tag=$(node -p 'require("./simulator/source.json").firmware.tag')" >> "$GITHUB_OUTPUT"
+          echo "websim=$(node -p 'require("./simulator/source.json").websim.commit')" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Python
+        id: python
+        if: steps.check.outputs.build == 'true'
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python tools (nanopb generator, cmake, ninja)
+        id: pip
+        if: steps.check.outputs.build == 'true'
+        run: pip install protobuf grpcio-tools cmake ninja
+
+      - name: Set up Emscripten
+        id: emsdk
+        if: steps.check.outputs.build == 'true'
+        uses: mymindstorm/setup-emsdk@6ab9eb1bda2574c4ddb79809fc9247783eaf9021 # v14
+        with:
+          version: ${{ env.EMSDK_VERSION }}
+          actions-cache-folder: emsdk-cache
+
+      # Includes websim's tests (node --test --test-timeout=300000, see the script).
+      - name: Build and test the simulator
+        id: simulator
+        if: steps.check.outputs.build == 'true'
+        run: bash scripts/build-simulator.sh
+
+      # The docs' own simulator checks, and the docs page screenshots rendered from the new build
+      # (src/assets/images/ScreenUiDescriptions/, part of the pull request).
+      - name: Docs simulator tests and screenshots
+        id: docs
+        if: steps.check.outputs.build == 'true'
+        run: |
+          npm ci --no-audit --no-fund
+          npm run test:simulator --if-present
+          npm run screenshots --if-present
+
+      - name: Upload the new simulator build
+        if: steps.check.outputs.update == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: simulator
+          path: |
+            public/simulator/
+            simulator/source.json
+            src/assets/images/ScreenUiDescriptions/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Record the failed step
+        id: failed
+        if: failure()
+        env:
+          OUTCOMES: >-
+            Check for a new firmware release=${{ steps.check.outcome }};
+            Set up Python=${{ steps.python.outcome }};
+            Install Python tools=${{ steps.pip.outcome }};
+            Set up Emscripten=${{ steps.emsdk.outcome }};
+            Build and test the simulator=${{ steps.simulator.outcome }};
+            Docs simulator tests and screenshots=${{ steps.docs.outcome }}
+        run: |
+          step="$(echo "$OUTCOMES" | tr ';' '\n' | sed 's/^ *//' | grep '=failure$' | head -1 | sed 's/=failure$//')"
+          echo "step=${step:-unknown step}" >> "$GITHUB_OUTPUT"
+
+  pull-request:
+    needs: build
+    if: needs.build.outputs.update == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # push the update branch
+      pull-requests: write # open / update the pull request
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Replace the simulator with the new build
+        run: rm -rf public/simulator
+
+      - name: Download the new simulator build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: simulator
+          path: .
+
+      - name: Open or update the pull request
+        uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7
+        with:
+          branch: simulator/update-${{ needs.build.outputs.tag }}
+          commit-message: "Update the touchscreen simulator to GaggiMate ${{ needs.build.outputs.tag }}"
+          title: "Update the touchscreen simulator to GaggiMate ${{ needs.build.outputs.tag }}"
+          body: |
+            Rebuilds the interactive touchscreen simulator (`public/simulator/`) with `scripts/build-simulator.sh`.
+
+            - Firmware: [jniebuhr/gaggimate ${{ needs.build.outputs.tag }}](https://github.com/jniebuhr/gaggimate/releases/tag/${{ needs.build.outputs.tag }})
+            - websim: pavelfeldman/gaggimate@${{ needs.build.outputs.websim }}
+
+            The websim tests passed. Before merging, check the touchscreen page: screens and hotspots may
+            have moved in the new firmware. The page's screenshots (`src/assets/images/ScreenUiDescriptions/`)
+            are regenerated from the new build, so their diff shows what changed on the display. Checks do not run on this pull request by themselves (it is
+            created with the workflow token); close and reopen it, or push to the branch, to run them.
+          add-paths: |
+            simulator/source.json
+            public/simulator/**
+            src/assets/images/ScreenUiDescriptions/**
+          delete-branch: true
+
+  # Also covers a failed pull-request job (then build has no failed step).
+  report-failure:
+    needs: [build, pull-request]
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write # report a failed scheduled build
+    steps:
+      - name: Open or update the failure issue
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        env:
+          TAG: ${{ needs.build.outputs.tag }}
+          FAILED_STEP: ${{ needs.build.outputs.failed_step }}
+        with:
+          script: |
+            const title = `Touchscreen simulator: build failed for GaggiMate ${process.env.TAG || 'latest release'}`;
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const step = process.env.FAILED_STEP || 'Open or update the pull request';
+            const { data: open } = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', per_page: 100 });
+            const existing = open.find(i => i.title === title && !i.pull_request);
+            if (existing) {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: existing.number, body: `Failed again at "${step}": ${run}` });
+            } else {
+              await github.rest.issues.create({
+                ...context.repo,
+                title,
+                body: `The weekly simulator update failed at the step "${step}": ${run}\n\nSee simulator/README.md for how to build locally and add a patch.`,
+              });
+            }

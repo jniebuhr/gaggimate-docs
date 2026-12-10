@@ -1,0 +1,128 @@
+---
+layout: ../../layouts/Layout.astro
+title: Touch Screen Usage
+description: "GaggiMate Touch UI Guide: Learn how to navigate the GaggiMate espresso controller interface."
+section: Usage
+order: 19
+---
+
+import TouchscreenSimulator from '../../components/touchscreen/TouchscreenSimulator.tsx';
+import WrittenGuide from '../../components/touchscreen/WrittenGuide.astro';
+import { Content as WelcomeGuide } from '../../components/touchscreen/guide/welcome.md';
+import { Content as StartingGuide } from '../../components/touchscreen/guide/starting.md';
+import { Content as StandbyGuide } from '../../components/touchscreen/guide/standby.md';
+import { Content as MenuGuide } from '../../components/touchscreen/guide/menu.md';
+import { Content as InfoGuide } from '../../components/touchscreen/guide/info.md';
+import { Content as BrewGuide } from '../../components/touchscreen/guide/brew.md';
+import { Content as ProfileGuide } from '../../components/touchscreen/guide/profile.md';
+import { Content as StatusGuide } from '../../components/touchscreen/guide/status.md';
+import { Content as SteamGuide } from '../../components/touchscreen/guide/steam.md';
+import { Content as WaterGuide } from '../../components/touchscreen/guide/water.md';
+import { Content as GrindGuide } from '../../components/touchscreen/guide/grind.md';
+
+Now everything is set up, and ready to go. But what are all these shiny new things on my display? Let me walk you through them.
+
+The quickest way to learn is to try it: the display below runs the real GaggiMate firmware right here in your browser.
+
+### Simulator
+<TouchscreenSimulator client:visible>
+  <div slot="welcome"><WelcomeGuide /></div>
+  <div slot="starting"><StartingGuide /></div>
+  <div slot="standby"><StandbyGuide /></div>
+  <div slot="menu"><MenuGuide /></div>
+  <div slot="info"><InfoGuide /></div>
+  <div slot="brew"><BrewGuide /></div>
+  <div slot="profile"><ProfileGuide /></div>
+  <div slot="status"><StatusGuide /></div>
+  <div slot="steam"><SteamGuide /></div>
+  <div slot="water"><WaterGuide /></div>
+  <div slot="grind"><GrindGuide /></div>
+</TouchscreenSimulator>
+
+The screenshots on this page come from that same simulated machine: a Pro board with a Bluetooth scale connected.
+
+<WrittenGuide>
+
+## 📘 Table of content.
+
+- [Welcome Screen](#welcome-screen)
+- [GaggiMate Starting Screen](#gaggimate-starting)
+- [Standby Screen](#standby-screen)
+- [Main Menu](#main-menu)
+- [Info Screen](#info-screen)
+- [Brew Screen](#brew-screen)
+- [Profile Selection Screen](#profile-selection-screen)
+- [Active Brew Screen](#active-brew-screen)
+- [Steam Screen](#steam-screen)
+- [Water Screen](#water-screen)
+- [Grinder Screen](#grinder-screen)
+
+### Welcome screen
+
+![Welcome screen: the Bluetooth icon at the top, "Welcome to GaggiMate", the text "Scan the QR Code to start setting up your machine", a QR code and an arrow pointing right at the bottom.](../../assets/images/ScreenUiDescriptions/10_welcomescreen.png)
+
+The QR code in this picture belongs to the simulated machine, so please scan the one on your own screen.
+
+<WelcomeGuide />
+
+### GaggiMate Starting...
+
+![Screen showing the GaggiMate logo, with the text "Starting..." below it.](../../assets/images/ScreenUiDescriptions/00_initscreen.png)
+
+<StartingGuide />
+
+### Standby screen
+
+![Standby screen, showing the Wi-Fi and Bluetooth icons at the top, the GaggiMate logo and a touch symbol.](../../assets/images/ScreenUiDescriptions/01_standbyscreen.png)
+
+<StandbyGuide />
+
+### Main menu
+
+![Main menu, showing temperature and pressure gauges, the Brew, Steam, Grind and Water icons, two warning icons and an Info icon in the middle, and a power button at the bottom.](../../assets/images/ScreenUiDescriptions/02_menuscreen.png)
+
+<MenuGuide />
+
+### Info screen
+
+![Info screen, showing the firmware versions, the IP address and Wi-Fi network, and a QR code labelled "Open WebUI".](../../assets/images/ScreenUiDescriptions/09_infoscreen.png)
+
+<InfoGuide />
+
+### Brew screen
+
+![Brew screen, showing the temperature and pressure readings, the scale weight, the selected profile with a profile button and a settings gear, two warning icons and a play button.](../../assets/images/ScreenUiDescriptions/03_brewscreen.png)
+
+<BrewGuide />
+
+### Profile selection screen
+
+![Profile selection screen: the profile name at the top, a card with the target temperature, target weight and the number of phases and steps, arrows on both sides and a checkmark at the bottom.](../../assets/images/ScreenUiDescriptions/04_profilescreen.png)
+
+<ProfileGuide />
+
+### Active brew screen
+
+![Active brew screen, showing the target temperature and weight, the phase type and step name, a progress bar, the weight and time, and a pause button.](../../assets/images/ScreenUiDescriptions/05_statusscreen.png)
+
+<StatusGuide />
+
+### Steam screen
+
+![Steam screen, showing the temperature and pressure readings, a thermometer icon and the steam target temperature with a minus and a plus icon.](../../assets/images/ScreenUiDescriptions/06_steamscreen.png)
+
+<SteamGuide />
+
+### Water screen
+
+![Water screen, showing the temperature and pressure readings, the water target temperature with a minus and a plus icon, and a play button.](../../assets/images/ScreenUiDescriptions/07_waterscreen.png)
+
+<WaterGuide />
+
+### Grinder screen
+
+![Grinder screen, showing the scale weight in a box, the grind time with a clock icon and minus and plus icons, and a play button.](../../assets/images/ScreenUiDescriptions/08_grindscreen.png)
+
+<GrindGuide />
+
+</WrittenGuide>

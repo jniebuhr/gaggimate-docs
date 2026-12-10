@@ -1,0 +1,5 @@
+# The simulator patches are applied with `git apply` to LF checkouts; keep them (and the build script) LF on Windows too.
+simulator/patches/*.patch eol=lf
+scripts/*.sh eol=lf
+# Generated simulator runtime (wasm, minified JS, sha256s in manifest.json): never convert line endings.
+public/simulator/** -text

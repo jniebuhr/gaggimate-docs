@@ -1,0 +1,38 @@
+{
+  "firmware": {
+    "repo": "jniebuhr/gaggimate",
+    "tag": "v1.10.0"
+  },
+  "websim": {
+    "repo": "pavelfeldman/gaggimate",
+    "commit": "b0c5281f0d8c29c7770a80692542dfaae56c00a5",
+    "base": "b78beee4dbcc1cd59946256f05e5cafa5450ec60"
+  },
+  "emsdk": "6.0.13",
+  "thirdParty": {
+    "lvgl": {
+      "repo": "lvgl/lvgl",
+      "ref": "v8.4.0",
+      "license": "MIT",
+      "licenseFile": "LICENCE.txt"
+    },
+    "ArduinoJson": {
+      "repo": "bblanchon/ArduinoJson",
+      "ref": "v7.4.2",
+      "license": "MIT",
+      "licenseFile": "LICENSE.txt"
+    },
+    "nanopb": {
+      "repo": "nanopb/nanopb",
+      "ref": "nanopb-0.4.9",
+      "license": "zlib",
+      "licenseFile": "LICENSE.txt"
+    },
+    "PSM": {
+      "repo": "gaggimate/PSM.Library",
+      "commit": "ae3718cb72392ea5781fce6fe4c7cf3aa288f363",
+      "license": "Unlicense",
+      "licenseFile": "LICENSE"
+    }
+  }
+}

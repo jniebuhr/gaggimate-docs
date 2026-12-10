@@ -1,0 +1,22 @@
+diff --git a/websim/wasm/display/display_wasm.cpp b/websim/wasm/display/display_wasm.cpp
+index d67fc2e..1b2433b 100644
+--- a/websim/wasm/display/display_wasm.cpp
++++ b/websim/wasm/display/display_wasm.cpp
+@@ -93,13 +93,16 @@ std::string g_profileLabel;
+ extern "C" {
+ 
+ // Host, before gm_boot: present Wi-Fi as configured, like sim/main.cpp, so the display boots into
+-// station mode instead of the captive-portal AP.
++// station mode instead of the captive-portal AP. Also mark the first-run setup as done, so it boots
++// to Standby like a configured machine instead of the welcome screen.
+ EMSCRIPTEN_KEEPALIVE void gm_display_prepare(void) {
+     Settings &settings = controller.getSettings();
+     if (settings.getWifiSsid().isEmpty())
+         settings.setWifiSsid("GaggiMate-Sim");
+     if (settings.getWifiPassword().isEmpty())
+         settings.setWifiPassword("simulator");
++    if (!settings.isSetupDone())
++        settings.setSetupDone(true);
+ }
+ 
+ // Host: one reading from the simulated BLE scale (grams).
