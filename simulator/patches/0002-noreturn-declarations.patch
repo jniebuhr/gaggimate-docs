@@ -1,0 +1,52 @@
+diff --git a/lib/GaggiMateController/src/peripherals/ADSAdc.h b/lib/GaggiMateController/src/peripherals/ADSAdc.h
+index 9ff7fee..f609472 100644
+--- a/lib/GaggiMateController/src/peripherals/ADSAdc.h
++++ b/lib/GaggiMateController/src/peripherals/ADSAdc.h
+@@ -59,7 +59,7 @@ class ADSAdc {
+     static void onTick(void *arg);
+ 
+     const char *LOG_TAG = "ADSAdc";
+-    static void loopTask(void *arg);
++    [[noreturn]] static void loopTask(void *arg);
+ };
+ 
+ #endif // ADS_ADC_H
+diff --git a/lib/GaggiMateController/src/peripherals/HardwareScale.h b/lib/GaggiMateController/src/peripherals/HardwareScale.h
+index ff4f023..6ca1c7f 100644
+--- a/lib/GaggiMateController/src/peripherals/HardwareScale.h
++++ b/lib/GaggiMateController/src/peripherals/HardwareScale.h
+@@ -108,7 +108,7 @@ class HardwareScale {
+     portMUX_TYPE _read_mux = portMUX_INITIALIZER_UNLOCKED;
+ 
+     const char *LOG_TAG = "HardwareScale";
+-    static void loopTask(void *arg);
++    [[noreturn]] static void loopTask(void *arg);
+ 
+     RawReading readRaw();
+     bool waitUntilReady(unsigned long timeoutMs) const;
+diff --git a/lib/GaggiMateController/src/peripherals/Max31855Thermocouple.h b/lib/GaggiMateController/src/peripherals/Max31855Thermocouple.h
+index c9b48fd..ecdcec5 100644
+--- a/lib/GaggiMateController/src/peripherals/Max31855Thermocouple.h
++++ b/lib/GaggiMateController/src/peripherals/Max31855Thermocouple.h
+@@ -43,7 +43,7 @@ class Max31855Thermocouple : public TemperatureSensor {
+     temperature_error_callback_t error_callback;
+ 
+     const char *LOG_TAG = "Max31855Thermocouple";
+-    static void monitorTask(void *arg);
++    [[noreturn]] static void monitorTask(void *arg);
+ };
+ 
+ #endif // MAX31855THERMOCOUPLE_H
+diff --git a/lib/GaggiMateController/src/peripherals/NtcThermistor.h b/lib/GaggiMateController/src/peripherals/NtcThermistor.h
+index 35fb016..b07ceac 100644
+--- a/lib/GaggiMateController/src/peripherals/NtcThermistor.h
++++ b/lib/GaggiMateController/src/peripherals/NtcThermistor.h
+@@ -48,7 +48,7 @@ class NtcThermistor : public TemperatureSensor {
+     temperature_error_callback_t error_callback;
+ 
+     const char *LOG_TAG = "NtcThermocouple";
+-    static void monitorTask(void *arg);
++    [[noreturn]] static void monitorTask(void *arg);
+ };
+ 
+ #endif // NTCTHERMOCOUPLE_H

@@ -1,0 +1,33 @@
+diff --git a/lib/NanoPbComm/src/GaggiMateClient.h b/lib/NanoPbComm/src/GaggiMateClient.h
+index 54ec6a3..2358620 100644
+--- a/lib/NanoPbComm/src/GaggiMateClient.h
++++ b/lib/NanoPbComm/src/GaggiMateClient.h
+@@ -4,8 +4,12 @@
+ #include "Endpoint.h"
+ #include "GaggiMateComm.h"
+ #include "LinkSelector.h"
++#ifdef GAGGIMATE_WASM
++#include <WasmBleTransport.h> // web simulator: same classes, datagrams go to the host link model
++#else
+ #include "ble/BleClientTransport.h"
+ #include "ble/BleOtaSender.h"
++#endif
+ #include "uart/UartOtaSender.h"
+ #include "uart/UartTransport.h"
+ #include <Arduino.h>
+diff --git a/lib/NanoPbComm/src/GaggiMateServer.h b/lib/NanoPbComm/src/GaggiMateServer.h
+index 2e0fd2c..81ff441 100644
+--- a/lib/NanoPbComm/src/GaggiMateServer.h
++++ b/lib/NanoPbComm/src/GaggiMateServer.h
+@@ -4,7 +4,11 @@
+ #include "Endpoint.h"
+ #include "GaggiMateComm.h"
+ #include "LinkSelector.h"
++#ifdef GAGGIMATE_WASM
++#include <WasmBleTransport.h> // web simulator: same class, datagrams go to the host link model
++#else
+ #include "ble/BleServerTransport.h"
++#endif
+ #include "uart/UartOtaReceiver.h"
+ #include "uart/UartTransport.h"
+ #include <Arduino.h>

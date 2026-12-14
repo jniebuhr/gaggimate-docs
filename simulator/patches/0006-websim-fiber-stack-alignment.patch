@@ -1,0 +1,15 @@
+diff --git a/websim/wasm/platform/gm_sched.cpp b/websim/wasm/platform/gm_sched.cpp
+index c9e00d9..6c2dc2f 100644
+--- a/websim/wasm/platform/gm_sched.cpp
++++ b/websim/wasm/platform/gm_sched.cpp
+@@ -123,7 +123,9 @@ gm_task *gm_task_create(gm_task_fn fn, void *arg, const char *name, uint32_t pri
+     task->seq = g_seq++;
+     task->state = State::Ready;
+     task->wakeUs = g_nowUs;
+-    task->cStack = malloc(C_STACK_SIZE);
++    // The C stack must be 16-byte aligned: clang assumes it (e.g. musl's __stdio_write finds its second
++    // iovec with `sp | 8`), and malloc only guarantees 8 bytes. A misaligned stack made fwrite spin.
++    task->cStack = aligned_alloc(16, C_STACK_SIZE);
+     task->asyncifyStack = malloc(ASYNCIFY_STACK_SIZE);
+     emscripten_fiber_init(&task->fiber, taskEntry, task, task->cStack, C_STACK_SIZE, task->asyncifyStack, ASYNCIFY_STACK_SIZE);
+     g_tasks.push_back(task);

@@ -1,0 +1,16 @@
+diff --git a/sim/platform/Preferences.h b/sim/platform/Preferences.h
+index 515e656..c977a91 100644
+--- a/sim/platform/Preferences.h
++++ b/sim/platform/Preferences.h
+@@ -78,6 +78,11 @@ class Preferences {
+         return it->second.size() + 1;
+     }
+ 
++    // websim: the controller (v1.10+) stores its machine-hardware blob here; kept as raw bytes.
++    size_t putBytes(const char *key, const void *value, size_t len) {
++        return setRaw(key, std::string(static_cast<const char *>(value), len));
++    }
++
+     size_t freeEntries() { return 1000; } // the JSON store has no entry limit
+ 
+     bool isKey(const char *key) { return kv().count(key) > 0; }

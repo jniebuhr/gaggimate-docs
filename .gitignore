@@ -68,3 +68,9 @@ $RECYCLE.BIN/
 *.heif
 *.raw
 *.cr2
+
+# ==========================================
+# 🖥️ SIMULATOR BUILD (scripts/build-simulator.sh)
+# ==========================================
+.simulator-build/
+.simulator-screens/
