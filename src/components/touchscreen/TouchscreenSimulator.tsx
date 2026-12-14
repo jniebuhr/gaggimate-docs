@@ -76,11 +76,6 @@ function currentScreen(sim: Simulation): ScreenId {
   return detectScreen(sim.displayScreen(), !!sim.displayState().connected);
 }
 
-/** Explain-only is the default where a tap is the only way to point at something. */
-function prefersExplainOnly(): boolean {
-  return typeof window !== 'undefined' && window.matchMedia('(pointer: coarse), (max-width: 639px)').matches;
-}
-
 export default function TouchscreenSimulator(guides: Guides) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -114,7 +109,6 @@ export default function TouchscreenSimulator(guides: Guides) {
   const shownTab: Tab = guide ? tab : 'parts';
 
   useEffect(() => {
-    setExplainOnly(prefersExplainOnly());
     if (typeof WebAssembly !== 'object') setStatus('unsupported');
     // Firmware version for the credit line; the page works without it.
     fetch(`${SIM_BASE}manifest.json`)
@@ -337,6 +331,16 @@ export default function TouchscreenSimulator(guides: Guides) {
     tabRefs.current[enabled[next].id]?.focus();
   };
 
+  // iOS Safari only sends touches to areas with a touch listener. React puts its listeners on Astro's
+  // island element, which is display: contents and so has no area. This one covers the display.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (status !== 'running' || !canvas) return;
+    const noop = () => {};
+    canvas.addEventListener('touchstart', noop, { passive: true });
+    return () => canvas.removeEventListener('touchstart', noop);
+  }, [status]);
+
   // Pause when scrolled out of view.
   useEffect(() => {
     const el = rootRef.current;
@@ -437,6 +441,18 @@ export default function TouchscreenSimulator(guides: Guides) {
               </button>
             )}
           </div>
+          {/* On narrow screens the list of parts is below the fold, so show the tapped part here. */}
+          {running && hotspots.length > 0 && (
+            <p data-tapped-part className="mt-5 min-h-[4rem] text-sm text-gray-600 md:hidden">
+              {active ? (
+                <>
+                  <span className="font-semibold text-gray-900">{active.title}</span>: {active.text}
+                </>
+              ) : (
+                'Tap a part of the display to see what it does.'
+              )}
+            </p>
+          )}
           {status === 'unsupported' && (
             <p className="mt-3 text-sm text-gray-600">
               Your browser cannot run the simulator (it needs WebAssembly). The picture shows the Standby screen.
