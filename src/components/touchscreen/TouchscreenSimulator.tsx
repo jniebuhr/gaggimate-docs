@@ -1,6 +1,6 @@
 // Interactive GaggiMate touchscreen for the docs.
 //
-// Runs the real GaggiMate display + controller firmware (compiled to WebAssembly by Pavel Feldman's
+// Runs the GaggiMate display + controller firmware (compiled to WebAssembly by Pavel Feldman's
 // websim, https://github.com/pavelfeldman/gaggimate/tree/main/websim) and explains whatever screen
 // is currently shown. Hover (or tap) a part of the screen to see what it does.
 //
@@ -8,8 +8,10 @@
 // (see simulator/README.md).
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import poster from '../../assets/images/ScreenUiDescriptions/01_standbyscreen.png';
-import { BADGE_RADIUS, DISPLAY_SIZE as SIZE, badgePosition, detectScreen, hotspotAt, nextGesture, screenForAnchor, toPanel } from './logic';
+import { BADGE_RADIUS, DISPLAY_SIZE as SIZE, badgePosition, detectScreen, hotspotAt, nextGesture, screenForAnchor, toPanel, visibleHotspots } from './logic';
+import { bootAsFirstRun } from './firstRun';
 import { NAV_TARGETS, SCREENS, type ScreenId } from './screens';
+import { outline } from './shapes';
 
 const SIM_BASE = '/simulator/';
 /** Scripted gestures towards a "Take me to" target before giving up. */
@@ -30,8 +32,10 @@ interface Simulation {
   framebuffer(): Uint16Array;
   /** Frame counter; changes when the display has drawn something. */
   frames(): number;
-  /** Inspected display state; `connected` is 1 once the display talks to the controller. */
-  displayState(): { connected: number };
+  /** `connected` is 1 once the display talks to the controller; `scaleSource` is 0 without a scale. */
+  displayState(): { connected: number; scaleSource: number };
+  /** The simulated Bluetooth scale. The display notices a change after a moment. */
+  readonly scale: { params: { connected: boolean } };
   /** The active screen as a stable id (see simulator/README.md), '' while booting or for other screens. */
   displayScreen(): string;
   /** The display module; only the backlight level is read here. */
@@ -39,7 +43,7 @@ interface Simulation {
 }
 
 interface SimulationModule {
-  Simulation: new (options: { seed: number; seedProfiles: unknown }) => Simulation;
+  Simulation: new (options: { seed: number; seedProfiles: unknown; scale: { connected: boolean } }) => Simulation;
 }
 
 interface TouchAction {
@@ -86,11 +90,14 @@ export default function TouchscreenSimulator(guides: Guides) {
   const goalRef = useRef<{ target: ScreenId; tries: number; readyAt: number; deadline: number } | null>(null);
   const pressedRef = useRef(false);
   const visibleRef = useRef(true);
+  const scaleRef = useRef(true);
 
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState('');
   const [firmware, setFirmware] = useState('');
   const [screen, setScreen] = useState<ScreenId>('starting');
+  const [scaleOn, setScaleOn] = useState(true); // what the button last asked for
+  const [scaleShown, setScaleShown] = useState(true); // what the display shows
   const [hovered, setHovered] = useState<number | null>(null);
   const [showMarkers, setShowMarkers] = useState(true);
   const [explainOnly, setExplainOnly] = useState(false);
@@ -101,6 +108,7 @@ export default function TouchscreenSimulator(guides: Guides) {
   const guideRef = useRef<HTMLDivElement>(null);
 
   const info = SCREENS[screen];
+  const hotspots = visibleHotspots(screen, scaleShown);
   const guide = screen === 'other' ? undefined : guides[screen];
   // The chosen tab stays when the screen changes; a screen without a guide shows Parts.
   const shownTab: Tab = guide ? tab : 'parts';
@@ -118,6 +126,13 @@ export default function TouchscreenSimulator(guides: Guides) {
       simRef.current = null;
     };
   }, []);
+
+  const toggleScale = () => {
+    const on = !scaleRef.current;
+    scaleRef.current = on;
+    setScaleOn(on);
+    if (simRef.current) simRef.current.scale.params.connected = on;
+  };
 
   // ---- scripted gestures (used by the "Take me to" buttons) ----
   const tap = (sim: Simulation, x: number, y: number) => {
@@ -140,10 +155,12 @@ export default function TouchscreenSimulator(guides: Guides) {
   const navStep = (sim: Simulation) => {
     const goal = goalRef.current;
     if (!goal || queueRef.current.length || sim.nowMs < goal.readyAt) return;
-    const gesture = nextGesture(currentScreen(sim), goal.target, !!sim.displayState().connected);
-    if (gesture.kind === 'none') return stopNavigating(null);
+    const connected = !!sim.displayState().connected;
+    const gesture = nextGesture(currentScreen(sim), goal.target, connected);
+    // The welcome screen appears before the display is connected, when it still ignores taps.
+    if (gesture.kind === 'none' && (connected || goal.target !== 'welcome')) return stopNavigating(null);
     if (sim.nowMs > goal.deadline || goal.tries >= NAV_MAX_GESTURES) return stopNavigating(goal.target);
-    if (gesture.kind === 'wait') {
+    if (gesture.kind === 'wait' || gesture.kind === 'none') {
       goal.readyAt = sim.nowMs + 500;
       return;
     }
@@ -156,35 +173,50 @@ export default function TouchscreenSimulator(guides: Guides) {
   const goTo = (target: ScreenId) => {
     const sim = simRef.current;
     if (!sim) return;
+    if (target === 'welcome') {
+      start('welcome');
+      return;
+    }
+    bootRef.current++; // drop a restart that is still loading
     goalRef.current = { target, tries: 0, readyAt: 0, deadline: sim.nowMs + NAV_TIMEOUT_MS };
     setNavigating(target);
     setNavFailed(null);
   };
 
   // ---- boot (also used by Reset) + main loop ----
-  const start = useCallback(async () => {
+  // A running simulator stays on screen until the new one is ready. With 'welcome', the new one boots
+  // like a newly flashed display and is shown once it is on the welcome screen.
+  const start = useCallback(async (target?: 'welcome') => {
     const boot = ++bootRef.current;
-    simRef.current = null;
-    queueRef.current = [];
     goalRef.current = null;
-    pressedRef.current = false;
-    setNavigating(null);
+    setNavigating(target ?? null);
     setNavFailed(null);
-    setHovered(null);
-    setScreen('starting');
-    setStatus('loading');
+    if (!simRef.current) setStatus('loading');
     try {
       const { Simulation } = (await import(/* @vite-ignore */ `${SIM_BASE}src/host/Simulation.js`)) as SimulationModule;
       const res = await fetch(`${SIM_BASE}wasm/seed-profiles.json`);
       if (!res.ok) throw new Error(`seed profiles: HTTP ${res.status}`);
-      const sim = new Simulation({ seed: 1 + Math.floor(Math.random() * 1e6), seedProfiles: await res.json() });
+      const sim = new Simulation({ seed: 1 + Math.floor(Math.random() * 1e6), seedProfiles: await res.json(), scale: { connected: scaleRef.current } });
+      if (target === 'welcome') bootAsFirstRun(sim);
       await sim.start();
       if (boot !== bootRef.current) return; // reset again or unmounted meanwhile
+      sim.scale.params.connected = scaleRef.current; // may have changed while loading
       simRef.current = sim;
+      queueRef.current = [];
+      pressedRef.current = false;
+      if (target) goalRef.current = { target, tries: 0, readyAt: 0, deadline: NAV_TIMEOUT_MS };
+      else {
+        goalRef.current = null;
+        setNavigating(null);
+        setScreen('starting');
+      }
+      setHovered(null);
       setStatus('running');
     } catch (e) {
       if (boot !== bootRef.current) return;
       console.error(e);
+      simRef.current = null;
+      setNavigating(null);
       setError(e instanceof Error ? e.message : String(e));
       setStatus('error');
     }
@@ -192,7 +224,7 @@ export default function TouchscreenSimulator(guides: Guides) {
 
   useEffect(() => {
     if (status !== 'running') return;
-    const sim = simRef.current!;
+    let shown: Simulation | null = null;
     const canvas = canvasRef.current!;
     const ctx = canvas.getContext('2d')!;
     const image = ctx.createImageData(SIZE, SIZE);
@@ -206,7 +238,12 @@ export default function TouchscreenSimulator(guides: Guides) {
       raf = requestAnimationFrame(loop);
       const real = Math.min(250, now - last);
       last = now;
-      if (!visibleRef.current || document.hidden) return; // pause off-screen to save CPU
+      const sim = simRef.current;
+      if (!sim || !visibleRef.current || document.hidden) return; // pause off-screen to save CPU
+      if (sim !== shown) {
+        shown = sim; // restarted
+        lastFrame = -1;
+      }
 
       // Advance the simulation in real time, delivering scripted touches when they are due.
       // While a "Take me to" button is working, the display is frozen and the simulation runs faster,
@@ -256,6 +293,7 @@ export default function TouchscreenSimulator(guides: Guides) {
       if (now - lastDetect > 250) {
         lastDetect = now;
         setScreen(currentScreen(sim));
+        setScaleShown(sim.displayState().scaleSource !== 0);
         navStep(sim);
       }
     };
@@ -264,7 +302,7 @@ export default function TouchscreenSimulator(guides: Guides) {
   }, [status]);
 
   // A new screen has other hotspots.
-  useLayoutEffect(() => setHovered(null), [screen]);
+  useLayoutEffect(() => setHovered(null), [screen, scaleShown]);
 
   // Links in the guide text: a link to another screen's section drives the simulator there, the others
   // (e.g. the warnings page) open in a new tab.
@@ -314,7 +352,7 @@ export default function TouchscreenSimulator(guides: Guides) {
     const sim = simRef.current;
     if (!sim) return;
     const [x, y] = toDisplay(e);
-    setHovered(hotspotAt(info.hotspots, x, y));
+    setHovered(hotspotAt(hotspots, x, y));
     if (explainOnly) return; // explain only: the firmware never sees the tap
     goalRef.current = null; // a real finger cancels scripted navigation
     setNavigating(null);
@@ -326,7 +364,7 @@ export default function TouchscreenSimulator(guides: Guides) {
   const onMove = (e: React.PointerEvent) => {
     const [x, y] = toDisplay(e);
     if (pressedRef.current) simRef.current?.touch(x, y, true);
-    else if (e.pointerType === 'mouse') setHovered(hotspotAt(info.hotspots, x, y));
+    else if (e.pointerType === 'mouse') setHovered(hotspotAt(hotspots, x, y));
   };
   const onUp = (e: React.PointerEvent) => {
     if (!pressedRef.current) return;
@@ -334,7 +372,7 @@ export default function TouchscreenSimulator(guides: Guides) {
     simRef.current?.touch(...toDisplay(e), false);
   };
 
-  const active = hovered !== null ? info.hotspots[hovered] : null;
+  const active = hovered !== null ? hotspots[hovered] : null;
   const running = status === 'running';
   const failed = status === 'error' || status === 'unsupported';
 
@@ -360,10 +398,10 @@ export default function TouchscreenSimulator(guides: Guides) {
                 />
                 <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
                   {active && (
-                    <circle cx={active.x} cy={active.y} r={active.r} fill="rgba(245,158,11,0.18)" stroke="#f59e0b" strokeWidth={4} />
+                    <path d={outline(active.shape)} fill="rgba(245,158,11,0.18)" stroke="#f59e0b" strokeWidth={3} />
                   )}
                   {showMarkers &&
-                    info.hotspots.map((h, i) => {
+                    hotspots.map((h, i) => {
                       const [bx, by] = badgePosition(h);
                       return (
                         <g key={i} opacity={hovered === null || hovered === i ? 1 : 0.35}>
@@ -385,7 +423,7 @@ export default function TouchscreenSimulator(guides: Guides) {
             ) : (
               <button
                 type="button"
-                onClick={start}
+                onClick={() => start()}
                 disabled={status === 'loading'}
                 className="group relative block h-full w-full overflow-hidden rounded-full"
               >
@@ -394,7 +432,7 @@ export default function TouchscreenSimulator(guides: Guides) {
                   <span className="rounded-full bg-amber-500 px-5 py-2 text-sm font-semibold text-stone-900 shadow">
                     {status === 'loading' ? 'Booting firmware…' : '▶ Try the touchscreen'}
                   </span>
-                  <span className="text-xs text-gray-300">Runs the real firmware in your browser (~3 MB)</span>
+                  <span className="text-xs text-gray-300">Downloads about 3 MB</span>
                 </span>
               </button>
             )}
@@ -407,7 +445,7 @@ export default function TouchscreenSimulator(guides: Guides) {
           {status === 'error' && (
             <p className="mt-3 text-sm text-gray-600">
               The simulator could not start ({error}). The picture shows the Standby screen.{' '}
-              <button type="button" onClick={start} className="text-amber-700 underline">
+              <button type="button" onClick={() => start()} className="text-amber-700 underline">
                 Try again
               </button>
             </p>
@@ -459,17 +497,17 @@ export default function TouchscreenSimulator(guides: Guides) {
             {running ? 'You are looking at' : 'Interactive touchscreen'}
           </p>
           <div aria-live="polite">
-            <h3 className="mt-1 text-xl font-bold text-gray-900">{running ? info.title : 'Explore the GaggiMate display'}</h3>
+            <h3 className="mt-1 text-xl font-bold text-gray-900">{running ? info.title : 'Try the GaggiMate display'}</h3>
           </div>
           <p className="mt-2 text-sm text-gray-600">
             {running
               ? info.intro
-              : 'Start the simulator and use the screen just like on your machine: tap, hold and swipe. Hover over (or tap) any part of the screen and this panel explains what it does.'}
+              : 'Start the simulator, then tap, hold and swipe like on your machine. Hover over a part of the screen, or tap it, to see what it does.'}
           </p>
 
-          {running && info.hotspots.length > 0 && (
+          {running && hotspots.length > 0 && (
             <ol className="mt-4 space-y-1">
-              {info.hotspots.map((h, i) => (
+              {hotspots.map((h, i) => (
                 <li
                   key={i}
                   tabIndex={0}
@@ -484,7 +522,7 @@ export default function TouchscreenSimulator(guides: Guides) {
                   </span>
                   <span>
                     <span className="font-semibold text-gray-900">{h.title}</span>
-                    <span className="text-gray-600"> — {h.text}</span>
+                    <span className="text-gray-600">: {h.text}</span>
                   </span>
                 </li>
               ))}
@@ -522,7 +560,7 @@ export default function TouchscreenSimulator(guides: Guides) {
               )}
               <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-gray-100 pt-4 text-sm">
                 <span className="text-gray-500">Take me to:</span>
-                {NAV_TARGETS.map(t => (
+                {(['welcome', ...NAV_TARGETS] as ScreenId[]).map(t => (
                   <button
                     key={t}
                     type="button"
@@ -555,7 +593,10 @@ export default function TouchscreenSimulator(guides: Guides) {
                   <input type="checkbox" checked={explainOnly} onChange={e => setExplainOnly(e.target.checked)} />
                   Explain only (taps do not operate the display)
                 </label>
-                <button type="button" onClick={start} className="rounded-full border border-gray-300 px-3 py-1 hover:border-amber-500">
+                <button type="button" onClick={toggleScale} className="rounded-full border border-gray-300 px-3 py-1 hover:border-amber-500">
+                  {scaleOn ? 'Disconnect scale' : 'Connect scale'}
+                </button>
+                <button type="button" onClick={() => start()} className="rounded-full border border-gray-300 px-3 py-1 hover:border-amber-500">
                   Reset
                 </button>
                 {info.anchor && (
@@ -571,8 +612,7 @@ export default function TouchscreenSimulator(guides: Guides) {
             <a className="underline" href="https://github.com/pavelfeldman/gaggimate/tree/main/websim">
               Pavel Feldman
             </a>
-            , running the GaggiMate {firmware ? `${firmware} ` : ''}firmware (CC BY-NC-SA 4.0). Simulated Pro board with a
-            Bluetooth scale.
+            , running the GaggiMate {firmware ? `${firmware} ` : ''}firmware (CC BY-NC-SA 4.0). Simulated Pro board.
           </p>
         </div>
       </div>

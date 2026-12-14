@@ -191,10 +191,10 @@ jobs:
             - Firmware: [jniebuhr/gaggimate ${{ needs.build.outputs.tag }}](https://github.com/jniebuhr/gaggimate/releases/tag/${{ needs.build.outputs.tag }})
             - websim: pavelfeldman/gaggimate@${{ needs.build.outputs.websim }}
 
-            The websim tests passed. Before merging, check the touchscreen page: screens and hotspots may
-            have moved in the new firmware. The page's screenshots (`src/assets/images/ScreenUiDescriptions/`)
-            are regenerated from the new build, so their diff shows what changed on the display. Checks do not run on this pull request by themselves (it is
-            created with the workflow token); close and reopen it, or push to the branch, to run them.
+            The websim tests passed. Before merging, look at the screenshot changes and check that the hotspots
+            on the touchscreen page still fit.
+
+            Checks do not start on this pull request by themselves. Close and reopen it to run them.
           add-paths: |
             simulator/source.json
             public/simulator/**

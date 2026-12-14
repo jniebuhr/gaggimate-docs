@@ -1,6 +1,6 @@
 # Touchscreen simulator
 
-The interactive touchscreen on the docs page (`src/components/touchscreen/`) runs the real GaggiMate
+The interactive touchscreen on the docs page (`src/components/touchscreen/`) runs the GaggiMate
 display and controller firmware, compiled to WebAssembly by Pavel Feldman's
 [websim](https://github.com/pavelfeldman/gaggimate/tree/main/websim). This folder pins what gets
 built; `scripts/build-simulator.sh` builds it and copies the runtime to `public/simulator/` (generated,
@@ -49,10 +49,9 @@ node scripts/simulator-screens.mjs [outDir] [--hotspots]   # every screen as PNG
 npm run screenshots   # the docs page screenshots, src/assets/images/ScreenUiDescriptions/
 ```
 
-After an update, render the screens with `--hotspots` and check the hotspot coordinates in
-`src/components/touchscreen/screens.ts` against them. For the welcome screen the script boots a second
-simulator without `gm_display_prepare()` (like a freshly flashed display: no Wi-Fi, setup not done);
-the docs page itself always boots past it (patch 0007).
+After an update, render the screens with `--hotspots` and check that the outlines in
+`src/components/touchscreen/screens.ts` still fit. The welcome screen needs a first-run boot, see
+`src/components/touchscreen/firstRun.js`.
 
 Needs git, Node 22+, Python 3 with `protobuf` and `grpcio-tools`, `cmake` and `ninja` (both can come
 from `pip install cmake ninja`), and [emsdk](https://emscripten.org/docs/getting_started/downloads.html)
@@ -71,13 +70,13 @@ File names in this table are in the firmware / websim checkout (`.simulator-buil
 
 | Patch | Why |
 |---|---|
-| `0001-wasm-transport-includes` | Same as in the websim fork: with `GAGGIMATE_WASM`, `GaggiMateClient.h` / `GaggiMateServer.h` include websim's `WasmBleTransport.h` instead of the NimBLE transports (and the BLE OTA sender). |
-| `0002-noreturn-declarations` | Same as in the fork: `[[noreturn]]` on four peripheral task declarations. The definitions carry it, and clang (unlike GCC) rejects it when the first declaration does not. |
-| `0003-sim-preferences-putbytes` | The controller (v1.10+) stores its machine-hardware settings with `Preferences::putBytes`, which the `sim/` shim lacked. Blobs do not round-trip faithfully: the shim's `getBytesLength` reports one byte more (it counts a trailing NUL) and its JSON persistence works on C strings, so data with NUL bytes is cut short. Only the dual-boiler path stores this blob, so the simulated Classic Pro never uses it. |
-| `0004-websim-firmware-v1.10` | websim predates v1.10.0. v1.10 adds a wired UART link next to BLE (`LinkSelector`, UART transport and OTA): websim now builds those files, with an unwired `Serial1` and a stub `Update`, so the session stays on the simulated BLE link. Also: `setSearchEnabled` / `setAdvertisingEnabled` and a no-op `BleOtaSender` on the simulated transports; LEDC no-ops (`PwmLight`); `xQueueOverwrite`; a `uint8_t` `Wire::requestFrom` overload; the controller's peripherals are `unique_ptr` now (`controller_inspect.cpp`); the machine-profile schema header is generated before the build; the controller links the `Preferences` shim; the desktop sim's scale globals are defined for `blescale_stub.cpp`. |
-| `0005-display-screen-export` | Adds `gm_inspect_display_screen()` to the display module and `Simulation.displayScreen()`: the active screen as a stable id, so the docs need not guess it from pixels. |
-| `0006-websim-fiber-stack-alignment` | websim bug (not v1.10-specific): firmware task stacks came from `malloc` (8-byte aligned), but clang assumes a 16-byte aligned stack. musl's `fwrite` then built a wrong `iovec` and spun forever when the shot history flushed a long shot (websim's "denser puck" test hung). Task stacks now use `aligned_alloc(16, …)`. |
-| `0007-sim-setup-done` | v1.10 boots a fresh flash into the first-run welcome screen until the setup wizard is done. The docs show a configured machine, so `gm_display_prepare` (which already presents Wi-Fi as configured) also marks the setup as done; the display then boots to Standby. |
+| `0001-wasm-transport-includes` | Uses websim's BLE transport instead of NimBLE in the WebAssembly build. Also in the websim fork. |
+| `0002-noreturn-declarations` | Adds `[[noreturn]]` to four task declarations, which clang requires. Also in the websim fork. |
+| `0003-sim-preferences-putbytes` | Adds the missing `Preferences::putBytes` to the `sim/` shim. Data containing NUL bytes is cut short; only dual boiler settings are stored this way. |
+| `0004-websim-firmware-v1.10` | Makes websim build against v1.10, mainly the new wired UART link (built, but not connected) and stubs for newly used APIs. |
+| `0005-display-screen-export` | Adds `Simulation.displayScreen()`, which returns the active screen. |
+| `0006-websim-fiber-stack-alignment` | Aligns task stacks to 16 bytes. Without it, saving the history of a long shot could hang. |
+| `0007-sim-setup-done` | Marks the setup wizard as done, so the simulator starts in Standby instead of the welcome screen. |
 
 `displayScreen()` returns one of `standby`, `brew`, `status`, `menu`, `steam`, `water`, `grind`, `info`,
 `profile` (profile selection) or `welcome` (first-run welcome screen), or `''` while the UI is not up
@@ -87,17 +86,18 @@ Fixes worth sharing go back to the websim fork.
 
 ## Editing the explanations
 
-The "Parts" tab of the interactive touchscreen (intro, numbered hotspots and their explanations) is in
-`src/components/touchscreen/screens.ts`: per screen a title, intro, anchor and hotspots (`x`, `y`, `r` in 480x480 display pixels). To check
-hotspot positions, run `node scripts/simulator-screens.mjs --hotspots`; it writes PNGs to the git-ignored
-`.simulator-screens/` folder. `--hotspots` needs Node 22.18+ because it imports `screens.ts` directly.
-An anchor must match a heading on `src/pages/docs/usage-touchscreen.mdx`; the tests check this.
-Screen detection and the "Take me to" gestures live in `src/components/touchscreen/logic.ts`.
-The "Full guide" tab and the page's "Written guide" section share one text per screen, in
-`src/components/touchscreen/guide/<screenId>.md` (plain markdown, no heading or screenshot; links keep their
-`#anchor` or `/docs/...` form). Edit the words only there. `usage-touchscreen.mdx` renders each file once inside the
-`<WrittenGuide>` details and once as a named Astro slot of the simulator island (so a new screen needs a guide file,
-an import, a slot and a section on the page; the tests check this).
+The "Parts" tab is in `src/components/touchscreen/screens.ts`. Each hotspot has a `shape` in 480x480 display
+pixels: a box (`x`, `y`, `w`, `h`, from the top left corner) or, for the gauges, an arc (`from`, `to` in degrees).
+To check them, run `node scripts/simulator-screens.mjs --hotspots` (Node 22.18+) and look at the images in
+`.simulator-screens/`.
+`withoutScale` describes what changes on a screen when no scale is connected (not part of those images).
+
+The "Full guide" tab and the "Written guide" section on the page share their text, in
+`src/components/touchscreen/guide/<screenId>.md`. Leave out headings and screenshots there. A new screen needs a
+guide file, plus an import, a slot and a section in `usage-touchscreen.mdx`. The `anchor` in `screens.ts` must match
+that section's heading.
+
+Screen detection and the "Take me to" gestures are in `src/components/touchscreen/logic.ts`.
 
 Tests: `npm test` (vitest). The page-heading tests read `dist/` and are skipped when it is missing, so
 run `npm run build` first; CI builds before testing.

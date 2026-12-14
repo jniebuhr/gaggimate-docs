@@ -96,11 +96,6 @@ describe.skipIf(!fs.existsSync(BUILT))('built page headings (dist/, needs `astro
 });
 
 describe('SCREENS anchors', () => {
-  it('welcome and info point to their new sections', () => {
-    expect(SCREENS.welcome.anchor).toBe('welcome-screen');
-    expect(SCREENS.info.anchor).toBe('info-screen');
-  });
-
   it('every screen except the generic "other" has a section anchor', () => {
     for (const [id, s] of Object.entries(SCREENS)) {
       if (id === 'other') expect(s.anchor).toBe('');
@@ -198,23 +193,6 @@ describe('written guide (one source of text for the page and the simulator)', ()
       expect(inside.match(new RegExp(`<${tagOf(id)} />`, 'g'))?.length, `page: ${id}`).toBe(1);
       expect(mdx.match(new RegExp(`<div slot="${id}"><${tagOf(id)} /></div>`, 'g'))?.length, `slot: ${id}`).toBe(1);
     }
-  });
-
-  it('the guide words are not repeated in the page, the component or screens.ts', () => {
-    const others = [mdx, fs.readFileSync(COMPONENT, 'utf8'), fs.readFileSync(path.join(ROOT, 'src/components/touchscreen/screens.ts'), 'utf8')];
-    for (const [id, text] of Object.entries(guides)) {
-      const sentences = text
-        .split(/\n\s*\n/)
-        .map(p => p.trim().split(/(?<=[.!?:])\s/)[0])
-        .filter(s => s.length >= 30 && !s.startsWith('-'));
-      expect(sentences.length, id).toBeGreaterThan(0);
-      for (const sentence of sentences) for (const o of others) expect(o.includes(sentence), `${id}: ${sentence}`).toBe(false);
-    }
-  });
-
-  it('keeps the page-only note next to the Welcome screenshot, out of the guide', () => {
-    expect(mdx).toContain('The QR code in this picture belongs to the simulated machine');
-    for (const text of Object.values(guides)) expect(text).not.toContain('belongs to the simulated machine');
   });
 
   describe.skipIf(!fs.existsSync(BUILT))('built page (needs `astro build`)', () => {

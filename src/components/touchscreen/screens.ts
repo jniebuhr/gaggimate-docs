@@ -1,6 +1,6 @@
 // Explanations for each GaggiMate display screen.
-// Coordinates are in display pixels (480x480), measured on the GaggiMate v1.10.0 screens rendered by
-// scripts/simulator-screens.mjs (run it with --hotspots to check them).
+// Coordinates are in display pixels (480x480). Check them with scripts/simulator-screens.mjs --hotspots.
+import type { Shape } from './shapes';
 
 /**
  * The screen ids the firmware reports (Simulation.displayScreen()), plus 'starting' (booting, not
@@ -21,12 +21,12 @@ export type ScreenId =
   | 'grind';
 
 export interface Hotspot {
-  x: number;
-  y: number;
-  /** Hover/highlight radius in display pixels. */
-  r: number;
-  /** Where the number badge sits (display pixels); default: up and right of the hotspot. */
+  /** The highlighted part of the display. Leave room for text that varies, such as readings and names. */
+  shape: Shape;
+  /** Centre of the number badge, if the default position (see badgeAnchor) is in the way. */
   badge?: [number, number];
+  /** What changes when no scale is connected; null if the part is not shown then. */
+  withoutScale?: { shape: Shape; badge?: [number, number] } | null;
   title: string;
   text: string;
 }
@@ -41,27 +41,27 @@ export interface ScreenInfo {
 
 const gauges: Hotspot[] = [
   {
-    x: 100, y: 410, r: 50, badge: [100, 410],
+    shape: { from: 109, to: 241 },
     title: 'Temperature gauge',
-    text: 'The red arc on the left fills up as the boiler heats towards its target temperature.',
+    text: 'Shows the current boiler temperature.',
   },
   {
-    x: 380, y: 410, r: 50, badge: [380, 410],
+    shape: { from: -61, to: 71 },
     title: 'Pressure gauge (Pro)',
-    text: 'The blue arc on the right shows the current pressure. Only the Pro board has a pressure sensor.',
+    text: 'Shows the current pressure. Only available on the Pro board.',
   },
 ];
 
 const readout: Hotspot = {
-  x: 240, y: 36, r: 40, badge: [240, 14], // top middle, above the gap between temperature and pressure (the readings vary in width)
+  shape: { x: 150, y: 18, w: 188, h: 36 }, badge: [240, 14],
   title: 'Live readings',
-  text: 'Current boiler temperature and pressure (Pro board). On the Standard board the layout differs: only the temperature is shown.',
+  text: 'Current boiler temperature and pressure. The Standard board only shows the temperature.',
 };
 
 const swipeUp: Hotspot = {
-  x: 240, y: 450, r: 30,
+  shape: { x: 210, y: 430, w: 60, h: 40 },
   title: 'Back to the menu',
-  text: 'Tap this arrow, or swipe up, to go back to the main menu.',
+  text: 'Tap here or swipe up to go back to the main menu.',
 };
 
 export const SCREENS: Record<ScreenId, ScreenInfo> = {
@@ -69,13 +69,12 @@ export const SCREENS: Record<ScreenId, ScreenInfo> = {
     title: 'Starting…',
     anchor: 'gaggimate-starting',
     intro:
-      'Shown while the display starts up and connects to the controller board over Bluetooth. Touches are ignored until the connection is made.',
+      'Shown while the display starts up and connects to the controller board.',
     hotspots: [
-      { x: 240, y: 240, r: 60, title: 'GaggiMate logo', text: 'The display is starting up.' },
       {
-        x: 240, y: 390, r: 40,
+        shape: { x: 110, y: 372, w: 260, h: 36 },
         title: 'Status text',
-        text: 'What the display is waiting for, e.g. "Starting..." or "Waiting for controller...". Once connected, it makes way for the touch icon.',
+        text: 'What the display is waiting for, e.g. "Waiting for controller...".',
       },
     ],
   },
@@ -83,7 +82,7 @@ export const SCREENS: Record<ScreenId, ScreenInfo> = {
     title: 'Other screen',
     anchor: '',
     intro:
-      'This screen has no explanation here yet. Swipe up or use the buttons below to go back to a screen this page explains.',
+      'There is no explanation for this screen yet. Swipe up or use the buttons below to leave it.',
     hotspots: [],
   },
   welcome: {
@@ -91,25 +90,22 @@ export const SCREENS: Record<ScreenId, ScreenInfo> = {
     anchor: 'welcome-screen',
     intro:
       'Shown when a freshly installed display starts, until the setup wizard in the web UI is finished or skipped.',
-    // The docs simulator boots a set-up machine (patch 0007) and never shows this screen;
-    // scripts/simulator-screens.mjs renders it from a fresh boot.
+    // Only shown after a first-run boot (see firstRun.js).
     hotspots: [
-      // One hotspot for the centred icon row, as on Standby (a fresh display has only the Bluetooth icon).
       {
-        x: 240, y: 30, r: 70,
+        shape: { x: 205, y: 13, w: 70, h: 34 },
         title: 'Status icons',
-        text: 'Bluetooth: the display is connected to the controller board. Wi-Fi: the display is on your Wi-Fi network.',
+        text: 'Show the Wi-Fi and controller connection.',
       },
-      { x: 240, y: 230, r: 45, title: 'Setup', text: 'Scan the QR code to start setting up your machine.' },
       {
-        x: 240, y: 350, r: 65,
+        shape: { x: 167, y: 278, w: 146, h: 144 },
         title: 'QR code',
-        text: 'Before Wi-Fi is set up, it connects your phone to the GaggiMate hotspot, which opens the web UI and its setup wizard. Once the display is on your Wi-Fi, it opens the web UI directly.',
+        text: 'Scan it with your phone to open the setup wizard.',
       },
       {
-        x: 240, y: 450, r: 25,
+        shape: { x: 218, y: 424, w: 44, h: 48 }, badge: [280, 448],
         title: 'Continue',
-        text: 'Skip the welcome screen for now. It comes back at the next start until the setup is finished or skipped in the web UI.',
+        text: 'Skip the setup for now.',
       },
     ],
   },
@@ -117,39 +113,33 @@ export const SCREENS: Record<ScreenId, ScreenInfo> = {
     title: 'Standby screen',
     anchor: 'standby-screen',
     intro:
-      'The machine is connected but idle: heater and pump are off. Touch anywhere to wake it up and go to the Brew screen.',
+      'The heater and pump are off. Touch anywhere to wake it up and go to the Brew screen. Once the display is on Wi-Fi, it also shows the time.',
     hotspots: [
-      // One hotspot for the centred icon row (20 px icons, 50 px apart): the row re-centres when the
-      // update icon appears, so the single icons move.
+      // One hotspot for all icons: they move when the update icon appears.
       {
-        x: 240, y: 30, r: 70,
+        shape: { x: 195, y: 13, w: 90, h: 34 },
         title: 'Status icons',
-        text: 'Wi-Fi: the display is on your Wi-Fi network. Bluetooth: it is connected to the controller board. A circular-arrow icon appears when a firmware update is available.',
+        text: 'Show the Wi-Fi and controller connection, and when an update is available.',
       },
       {
-        x: 240, y: 240, r: 60,
-        title: 'Clock / logo',
-        text: 'The clock appears above the logo once the display is on Wi-Fi and knows the time. Set your time zone and 24h format in the web UI settings.',
-      },
-      {
-        x: 238, y: 390, r: 40,
+        shape: { x: 206, y: 356, w: 64, h: 68 },
         title: 'Touch to start',
-        text: 'Tap anywhere to leave standby. If something is wrong, an error message is shown here instead.',
+        text: 'Tap anywhere to leave standby.',
       },
     ],
   },
   menu: {
     title: 'Main menu',
     anchor: 'main-menu',
-    intro: 'The hub for all modes. Tap an icon to enter that mode.',
+    intro: 'Tap an icon to open that mode.',
     hotspots: [
-      { x: 140, y: 150, r: 50, title: 'Brew', text: 'Brew espresso with the selected profile.' },
-      { x: 335, y: 140, r: 50, title: 'Steam', text: 'Heat up for steaming milk.' },
-      { x: 145, y: 335, r: 50, title: 'Grind', text: 'Run your grinder by time or by weight. Only shown when GaggiMate controls a grinder.' },
-      { x: 335, y: 335, r: 50, title: 'Water', text: 'Hot water for tea or an americano.' },
-      { x: 240, y: 190, r: 28, badge: [284, 186], title: 'Warnings', text: 'Small icons appear here when something needs your attention. See the On-screen warnings page.' },
-      { x: 240, y: 240, r: 25, badge: [284, 240], title: 'Info', text: 'Opens the Info screen: firmware versions, network and a QR code for the web UI.' },
-      { x: 240, y: 450, r: 30, badge: [284, 446], title: 'Standby', text: 'Puts GaggiMate into standby (heater and pump off).' },
+      { shape: { x: 95, y: 95, w: 100, h: 100 }, title: 'Brew', text: 'Brew espresso with the selected profile.' },
+      { shape: { x: 285, y: 95, w: 100, h: 100 }, title: 'Steam', text: 'Heat up for steaming milk.' },
+      { shape: { x: 95, y: 285, w: 100, h: 100 }, title: 'Grind', text: 'Run your grinder by time or by weight. Only shown when GaggiMate controls a grinder.' },
+      { shape: { x: 285, y: 285, w: 100, h: 100 }, title: 'Water', text: 'Hot water for tea or an americano.' },
+      { shape: { x: 207, y: 173, w: 67, h: 35 }, title: 'Warnings', text: 'Shown when something needs your attention. See the On-screen warnings page.' },
+      { shape: { x: 212, y: 212, w: 56, h: 56 }, title: 'Info', text: 'Opens the Info screen: firmware versions, network and a QR code for the web UI.' },
+      { shape: { x: 211, y: 421, w: 58, h: 58 }, title: 'Standby', text: 'Puts GaggiMate into standby (heater and pump off).' },
       ...gauges,
     ],
   },
@@ -158,12 +148,12 @@ export const SCREENS: Record<ScreenId, ScreenInfo> = {
     anchor: 'info-screen',
     intro: 'Versions and network details of your GaggiMate, plus a QR code for the web UI.',
     hotspots: [
-      { x: 240, y: 95, r: 35, badge: [300, 66], title: 'Version', text: 'Firmware versions of the display and of the controller board.' },
-      { x: 240, y: 165, r: 40, badge: [315, 130], title: 'Network', text: 'The IP address of the display and the Wi-Fi network (SSID) it is on.' },
+      { shape: { x: 166, y: 64, w: 148, h: 60 }, title: 'Version', text: 'Firmware versions of the display and of the controller board.' },
+      { shape: { x: 88, y: 134, w: 312, h: 58 }, title: 'Network', text: 'The IP address and Wi-Fi network of the display.' },
       {
-        x: 240, y: 315, r: 80,
+        shape: { x: 152, y: 202, w: 176, h: 206 }, badge: [336, 215],
         title: 'Open WebUI',
-        text: 'Scan the QR code with your phone to open the GaggiMate web UI. In hotspot mode it says "Join WiFi" and connects your phone to the GaggiMate hotspot.',
+        text: 'Scan the QR code with your phone to open the web UI.',
       },
       swipeUp,
       ...gauges,
@@ -175,21 +165,30 @@ export const SCREENS: Record<ScreenId, ScreenInfo> = {
     intro: 'Get ready to brew. What you see depends on your board (Standard or Pro) and whether a scale is connected.',
     hotspots: [
       readout,
-      { x: 240, y: 100, r: 30, title: 'Mode', text: 'The mode you are in: Brew ("Adjust Profile" while you adjust the profile).' },
+      { shape: { x: 198, y: 82, w: 84, h: 36 }, title: 'Mode', text: 'The mode you are in.' },
       {
-        x: 228, y: 158, r: 48, badge: [348, 158],
+        shape: { x: 150, y: 128, w: 170, h: 58 }, withoutScale: null,
         title: 'Scale',
-        text: 'With a scale connected: the weight in the cup right now. Press and hold to tare (zero) the scale. Hidden without a scale.',
+        text: 'The weight on your scale. Press and hold to tare it.',
       },
-      { x: 80, y: 272, r: 32, badge: [78, 234], title: 'Profile selection', text: 'Tap to choose another of your favourite profiles.' },
-      { x: 165, y: 272, r: 50, badge: [172, 243], title: 'Selected profile', text: 'The profile that will be used for the next shot.' },
       {
-        x: 400, y: 272, r: 30,
-        title: 'Adjust profile',
-        text: 'Change the temperature and the target time or weight of this profile. Then save, save as a new profile, or tap the checkmark to use the changes without saving.',
+        shape: { x: 51, y: 245, w: 58, h: 58 }, badge: [80, 232],
+        withoutScale: { shape: { x: 51, y: 215, w: 58, h: 58 }, badge: [80, 202] },
+        title: 'Profile selection', text: 'Tap to choose another of your favourite profiles.',
       },
-      { x: 240, y: 325, r: 28, title: 'Warnings', text: 'Things that need your attention, e.g. a flush reminder or an unstable temperature. See the On-screen warnings page.' },
-      { x: 240, y: 370, r: 32, title: 'Start / purge', text: 'Tap to start the shot. Press and hold to purge (flush water through the group head) instead.' },
+      {
+        shape: { x: 112, y: 203, w: 250, h: 94 },
+        withoutScale: { shape: { x: 112, y: 173, w: 250, h: 94 } },
+        title: 'Selected profile', text: 'The profile that will be used for the next shot.',
+      },
+      {
+        shape: { x: 371, y: 245, w: 58, h: 58 }, badge: [400, 232],
+        withoutScale: { shape: { x: 371, y: 215, w: 58, h: 58 }, badge: [400, 202] },
+        title: 'Adjust profile',
+        text: 'Change the temperature and the target time or weight.',
+      },
+      { shape: { x: 207, y: 308, w: 67, h: 35 }, badge: [192, 326], title: 'Warnings', text: 'Shown when something needs your attention. See the On-screen warnings page.' },
+      { shape: { x: 211, y: 345, w: 58, h: 52 }, title: 'Start / purge', text: 'Tap to start the shot. Press and hold to flush the group head.' },
       swipeUp,
       ...gauges,
     ],
@@ -199,29 +198,33 @@ export const SCREENS: Record<ScreenId, ScreenInfo> = {
     anchor: 'profile-selection-screen',
     intro: 'Browse your selected profile and the profiles you have marked as favourites in the web UI.',
     hotspots: [
-      { x: 240, y: 60, r: 30, title: 'Profile name', text: 'The profile you are looking at. It is highlighted if it is the one selected now.' },
-      { x: 240, y: 160, r: 50, badge: [312, 160], title: 'Targets', text: 'Target temperature and target weight or time of this profile.' },
-      { x: 240, y: 300, r: 50, badge: [314, 300], title: 'Phases and steps', text: 'How many phases and steps the profile has.' },
-      { x: 40, y: 240, r: 30, badge: [44, 208], title: 'Previous profile', text: 'Tap, or swipe right, for the previous profile. Dimmed on the first one.' },
-      { x: 440, y: 240, r: 30, badge: [436, 208], title: 'Next profile', text: 'Tap, or swipe left, for the next profile.' },
-      { x: 240, y: 430, r: 30, badge: [284, 432], title: 'Select', text: 'Use this profile and go back to the Brew screen.' },
+      { shape: { x: 160, y: 43, w: 160, h: 38 }, title: 'Profile name', text: 'The profile you are looking at.' },
+      { shape: { x: 165, y: 121, w: 136, h: 80 }, title: 'Targets', text: 'Target temperature and target weight or time of this profile.' },
+      { shape: { x: 178, y: 253, w: 124, h: 94 }, title: 'Phases and steps', text: 'The number of phases and steps in this profile.' },
+      { shape: { x: 20, y: 210, w: 40, h: 60 }, title: 'Previous profile', text: 'Go to the previous profile.' },
+      { shape: { x: 420, y: 210, w: 40, h: 60 }, badge: [416, 206], title: 'Next profile', text: 'Go to the next profile.' },
+      { shape: { x: 210, y: 406, w: 60, h: 48 }, title: 'Select', text: 'Use this profile and go back to the Brew screen.' },
     ],
   },
   status: {
     title: 'Active brew',
     anchor: 'active-brew-screen',
-    intro: 'Live status while your shot is running.',
+    intro: 'Shows how your shot is going while it runs.',
     hotspots: [
       readout,
-      { x: 240, y: 120, r: 40, badge: [240, 84], title: 'Targets', text: 'Target temperature and target weight (or time) of this shot.' },
-      { x: 240, y: 175, r: 30, badge: [296, 168], title: 'Phase type', text: 'INFUSION or BREW: the kind of step that is running.' },
-      { x: 240, y: 200, r: 30, badge: [296, 200], title: 'Step', text: 'The name of the running step, as set in the profile editor. "Finished" once the shot is done.' },
-      { x: 240, y: 240, r: 45, badge: [345, 222], title: 'Step progress', text: 'Progress of the current step towards its target, in seconds or grams.' },
-      { x: 240, y: 303, r: 40, badge: [360, 303], title: 'Weight / time', text: 'Weight in the cup (with a scale) and the elapsed shot time.' },
+      { shape: { x: 129, y: 96, w: 224, h: 48 }, title: 'Targets', text: 'Target temperature and target weight (or time) of this shot.' },
+      { shape: { x: 188, y: 157, w: 104, h: 24 }, badge: [306, 169], title: 'Phase type', text: 'Infusion or brew.' },
+      { shape: { x: 170, y: 183, w: 140, h: 32 }, badge: [324, 199], title: 'Step', text: 'The name of the current step.' },
+      { shape: { x: 70, y: 227, w: 340, h: 46 }, title: 'Step progress', text: 'How far along the current step is.' },
       {
-        x: 240, y: 370, r: 32, badge: [284, 368],
+        shape: { x: 130, y: 280, w: 220, h: 50 },
+        withoutScale: { shape: { x: 190, y: 280, w: 100, h: 50 } },
+        title: 'Weight / time', text: 'The weight in the cup and the shot time.',
+      },
+      {
+        shape: { x: 211, y: 341, w: 58, h: 58 },
         title: 'Stop / done',
-        text: 'Stops the shot and returns to the Brew screen. When the shot is finished, a checkmark takes you back.',
+        text: 'Stop the shot, or go back once it is finished.',
       },
       swipeUp,
       ...gauges,
@@ -233,14 +236,14 @@ export const SCREENS: Record<ScreenId, ScreenInfo> = {
     intro: 'On a single-boiler machine, the boiler heats up to the steam temperature as soon as you open this screen.',
     hotspots: [
       readout,
-      { x: 240, y: 100, r: 30, title: 'Mode', text: 'The mode you are in: Steam.' },
-      { x: 150, y: 238, r: 28, title: 'Lower', text: 'Lower the steam target temperature.' },
-      { x: 240, y: 238, r: 40, title: 'Steam target', text: 'The steam target temperature.' },
-      { x: 330, y: 238, r: 28, title: 'Raise', text: 'Raise the steam target temperature.' },
+      { shape: { x: 191, y: 82, w: 98, h: 36 }, title: 'Mode', text: 'The mode you are in.' },
+      { shape: { x: 128, y: 216, w: 44, h: 48 }, title: 'Lower', text: 'Lower the steam target temperature.' },
+      { shape: { x: 195, y: 132, w: 90, h: 128 }, title: 'Steam target', text: 'The steam target temperature.' },
+      { shape: { x: 308, y: 216, w: 44, h: 48 }, title: 'Raise', text: 'Raise the steam target temperature.' },
       {
-        x: 240, y: 370, r: 32,
+        shape: { x: 211, y: 341, w: 58, h: 58 },
         title: 'Steam on',
-        text: 'Appears once the boiler is close to the steam temperature and steaming starts. With Steam Pump Assist set up, the pump then feeds a little water into the boiler.',
+        text: 'Appears when the boiler is hot enough to steam.',
       },
       swipeUp,
       ...gauges,
@@ -252,11 +255,11 @@ export const SCREENS: Record<ScreenId, ScreenInfo> = {
     intro: 'Hot water for tea or an americano.',
     hotspots: [
       readout,
-      { x: 240, y: 100, r: 30, title: 'Mode', text: 'The mode you are in: Water.' },
-      { x: 150, y: 238, r: 28, title: 'Lower', text: 'Lower the water target temperature.' },
-      { x: 240, y: 238, r: 40, title: 'Water target', text: 'The hot water target temperature.' },
-      { x: 330, y: 238, r: 28, title: 'Raise', text: 'Raise the water target temperature.' },
-      { x: 240, y: 370, r: 32, title: 'Start / stop', text: 'Tap to run the pump for hot water, tap again to stop.' },
+      { shape: { x: 191, y: 82, w: 98, h: 36 }, title: 'Mode', text: 'The mode you are in.' },
+      { shape: { x: 128, y: 216, w: 44, h: 48 }, title: 'Lower', text: 'Lower the water target temperature.' },
+      { shape: { x: 195, y: 132, w: 90, h: 128 }, title: 'Water target', text: 'The hot water target temperature.' },
+      { shape: { x: 308, y: 216, w: 44, h: 48 }, title: 'Raise', text: 'Raise the water target temperature.' },
+      { shape: { x: 211, y: 341, w: 58, h: 58 }, title: 'Start / stop', text: 'Tap to run the pump for hot water, tap again to stop.' },
       swipeUp,
       ...gauges,
     ],
@@ -264,25 +267,25 @@ export const SCREENS: Record<ScreenId, ScreenInfo> = {
   grind: {
     title: 'Grinder screen',
     anchor: 'grinder-screen',
-    intro: 'Grind by time, or by weight with a scale. Needs a grinder that GaggiMate can switch (Smart Grind plugin, or the Alt Relay on single boiler machines).',
+    intro: 'Grind by time, or by weight with a scale. Needs a grinder that GaggiMate can switch on and off.',
     hotspots: [
       readout,
-      { x: 240, y: 108, r: 30, title: 'Mode', text: 'The mode you are in: Grind.' },
+      { shape: { x: 196, y: 90, w: 88, h: 38 }, title: 'Mode', text: 'The mode you are in.' },
       {
-        x: 240, y: 166, r: 45, badge: [338, 166],
+        shape: { x: 153, y: 137, w: 172, h: 62 }, withoutScale: null,
         title: 'Scale',
-        text: 'With a scale connected: the current weight. Tap to switch between grinding by time and by weight; press and hold to tare the scale.',
+        text: 'The weight on your scale. Tap to switch between grinding by time and by weight, press and hold to tare.',
       },
-      { x: 120, y: 247, r: 26, badge: [120, 216], title: 'Target type', text: 'A clock when grinding by time, a scale when grinding by weight.' },
-      { x: 180, y: 247, r: 25, title: 'Lower', text: 'Lower the grind time (by 1 s) or weight (by 0.5 g).' },
-      { x: 268, y: 247, r: 40, title: 'Grind target', text: 'The grind time (or weight).' },
-      { x: 360, y: 247, r: 25, badge: [360, 216], title: 'Raise', text: 'Raise the grind time (by 1 s) or weight (by 0.5 g).' },
-      { x: 240, y: 375, r: 32, title: 'Start / stop', text: 'Starts the grinder; tap again to stop it early.' },
+      { shape: { x: 91, y: 219, w: 58, h: 58 }, title: 'Target type', text: 'Shows if you are grinding by time or by weight.' },
+      { shape: { x: 158, y: 223, w: 44, h: 48 }, title: 'Lower', text: 'Lower the grind time or weight.' },
+      { shape: { x: 232, y: 227, w: 76, h: 40 }, title: 'Grind target', text: 'The grind time (or weight).' },
+      { shape: { x: 338, y: 223, w: 44, h: 48 }, title: 'Raise', text: 'Raise the grind time or weight.' },
+      { shape: { x: 211, y: 349, w: 58, h: 58 }, title: 'Start / stop', text: 'Tap to start the grinder, tap again to stop.' },
       swipeUp,
       ...gauges,
     ],
   },
 };
 
-/** Screens the "Take me to" buttons can navigate to, in menu order. */
+/** Screens "Take me to" reaches with taps and swipes, in menu order. (Welcome needs a restart instead.) */
 export const NAV_TARGETS: ScreenId[] = ['standby', 'menu', 'info', 'brew', 'profile', 'steam', 'water', 'grind'];

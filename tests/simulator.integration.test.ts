@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { bootAsFirstRun } from '../src/components/touchscreen/firstRun';
 import { detectScreen, nextGesture } from '../src/components/touchscreen/logic';
 import { NAV_TARGETS, type ScreenId } from '../src/components/touchscreen/screens';
 
@@ -23,7 +24,8 @@ interface Sim {
   run(ms: number): void;
   touch(x: number, y: number, down: boolean): void;
   displayScreen(): string;
-  displayState(): { connected: boolean | number };
+  displayState(): { connected: boolean | number; scaleSource: number };
+  scale: { params: { connected: boolean } };
 }
 
 let sim: Sim;
@@ -162,5 +164,26 @@ describe('simulator navigation', () => {
     expect(sim.displayScreen()).toBe('status');
     navigate('menu');
     expect(sim.displayScreen()).toBe('menu');
+  }, TIMEOUT);
+
+  it('notices when the scale is disconnected and connected, and still reaches the profile selection', () => {
+    navigate('brew');
+    sim.scale.params.connected = false;
+    run(3000);
+    expect(sim.displayState().scaleSource).toBe(0);
+    navigate('profile');
+    sim.scale.params.connected = true;
+    run(1000);
+    expect(sim.displayState().scaleSource).not.toBe(0);
+  }, TIMEOUT);
+
+  it('boots into the welcome screen as a first run, and continues to the other screens', async () => {
+    const { Simulation } = await import(/* @vite-ignore */ pathToFileURL(path.join(SIM, 'src/host/Simulation.js')).href);
+    sim = new Simulation({ seed: 1 }) as Sim;
+    bootAsFirstRun(sim);
+    await sim.start();
+    run(10_000);
+    expect(current()).toBe('welcome');
+    navigate('brew');
   }, TIMEOUT);
 });

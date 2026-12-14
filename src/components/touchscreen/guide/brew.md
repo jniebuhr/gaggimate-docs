@@ -12,7 +12,7 @@ On the right is a settings gear. Click it to adjust the selected profile right h
 
 - Temperature, with a minus and a plus icon.
 - Target time, or target weight if the profile brews by weight, again with minus and plus. Next to the target weight is an icon that removes the weight target, so the profile brews by time.
-- At the bottom: a save icon on the left (saves your changes to the profile), a checkmark in the middle (uses the changes without saving them) and a "save as new" icon on the right (saves them as a new profile). The two save icons only become active once you have changed something.
+- At the bottom: a save icon on the left (saves your changes to the profile), a checkmark in the middle (uses the changes without saving them) and a "save as new" icon on the right (saves them as a new profile).
 
 Above the play button, warning icons appear when something needs your attention, for example a flush reminder or a temperature that is not stable yet. You can read about each of them on the [On-screen warnings](/docs/warnings/) page.
 

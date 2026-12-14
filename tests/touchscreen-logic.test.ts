@@ -1,8 +1,9 @@
 // Unit tests for the pure touchscreen logic (src/components/touchscreen/logic.ts) and the integrity of
 // the screen data (screens.ts).
 import { describe, expect, it } from 'vitest';
-import { BADGE_RADIUS, DISPLAY_SIZE, badgePosition, detectScreen, hotspotAt, nextGesture, screenForAnchor, toPanel } from '../src/components/touchscreen/logic';
+import { DISPLAY_SIZE, badgePosition, detectScreen, hotspotAt, nextGesture, screenForAnchor, toPanel, visibleHotspots } from '../src/components/touchscreen/logic';
 import { NAV_TARGETS, SCREENS, type Hotspot, type ScreenId } from '../src/components/touchscreen/screens';
+import { outline } from '../src/components/touchscreen/shapes';
 
 const FIRMWARE_IDS: ScreenId[] = ['welcome', 'standby', 'menu', 'info', 'brew', 'profile', 'status', 'steam', 'water', 'grind'];
 const ALL_IDS = Object.keys(SCREENS) as ScreenId[];
@@ -53,43 +54,44 @@ describe('detectScreen', () => {
 });
 
 describe('hotspotAt', () => {
-  const h = (x: number, y: number, r: number): Hotspot => ({ x, y, r, title: `${x},${y},${r}`, text: '' });
+  const box = (x: number, y: number, w: number, h: number): Hotspot => ({ shape: { x, y, w, h }, title: '', text: '' });
 
   it('returns null for an empty list', () => {
     expect(hotspotAt([], 240, 240)).toBeNull();
   });
 
-  it('finds a point inside a hotspot, including its centre and its edge', () => {
-    const spots = [h(100, 100, 20), h(300, 300, 30)];
+  it('finds a point inside a box, including its corners', () => {
+    const spots = [box(100, 100, 40, 20), box(300, 300, 60, 60)];
+    expect(hotspotAt(spots, 120, 110)).toBe(0);
     expect(hotspotAt(spots, 100, 100)).toBe(0);
-    expect(hotspotAt(spots, 305, 290)).toBe(1);
-    expect(hotspotAt(spots, 120, 100)).toBe(0); // exactly on the edge
-    expect(hotspotAt(spots, 300, 270)).toBe(1);
+    expect(hotspotAt(spots, 140, 120)).toBe(0);
+    expect(hotspotAt(spots, 330, 330)).toBe(1);
   });
 
-  it('returns null for a point outside every hotspot', () => {
-    const spots = [h(100, 100, 20), h(300, 300, 30)];
-    expect(hotspotAt(spots, 121, 100)).toBeNull();
-    expect(hotspotAt(spots, 115, 115)).toBeNull(); // inside the bounding box, outside the circle
-    expect(hotspotAt(spots, 0, 0)).toBeNull();
+  it('returns null for a point outside every box', () => {
+    const spots = [box(100, 100, 40, 20)];
+    expect(hotspotAt(spots, 141, 110)).toBeNull();
+    expect(hotspotAt(spots, 120, 121)).toBeNull();
     expect(hotspotAt(spots, -50, 900)).toBeNull();
   });
 
   it('picks the smallest hotspot when several overlap, regardless of order', () => {
-    const big = h(240, 240, 100);
-    const small = h(250, 240, 20);
-    const mid = h(240, 240, 50);
-    expect(hotspotAt([big, small, mid], 250, 240)).toBe(1);
-    expect(hotspotAt([small, mid, big], 250, 240)).toBe(0);
-    expect(hotspotAt([mid, big, small], 250, 240)).toBe(2);
-    // Outside the small one but inside the other two: the middle one wins.
-    expect(hotspotAt([big, small, mid], 200, 240)).toBe(2);
-    // Only inside the big one.
-    expect(hotspotAt([big, small, mid], 320, 240)).toBe(0);
+    const big = box(100, 100, 200, 200);
+    const small = box(150, 150, 20, 20);
+    expect(hotspotAt([big, small], 160, 160)).toBe(1);
+    expect(hotspotAt([small, big], 160, 160)).toBe(0);
+    expect(hotspotAt([small, big], 120, 120)).toBe(1);
   });
 
-  it('on equal radii keeps the first match', () => {
-    expect(hotspotAt([h(240, 240, 30), h(250, 240, 30)], 245, 240)).toBe(0);
+  it('finds the gauges along the edge of the display only', () => {
+    const { hotspots } = SCREENS.brew;
+    const at = (x: number, y: number) => hotspots[hotspotAt(hotspots, x, y) ?? -1]?.title;
+    expect(at(22, 240)).toBe('Temperature gauge');
+    expect(at(155, 440)).toBe('Temperature gauge'); // icon at the lower end
+    expect(at(458, 240)).toBe('Pressure gauge (Pro)');
+    expect(at(325, 440)).toBe('Pressure gauge (Pro)');
+    expect(at(240, 22)).toBe('Live readings');
+    expect(at(240, 475)).toBeUndefined();
   });
 
   it('on the real menu, the centre selects the small Info icon', () => {
@@ -97,6 +99,17 @@ describe('hotspotAt', () => {
     const i = hotspotAt(menu, 240, 240);
     expect(i).not.toBeNull();
     expect(menu[i!].title).toBe('Info');
+  });
+});
+
+describe('visibleHotspots', () => {
+  const find = (scale: boolean, title: string) => visibleHotspots('brew', scale).find(h => h.title === title);
+
+  it('hides the scale and moves the profile row when no scale is connected', () => {
+    expect(find(true, 'Scale')).toBeDefined();
+    expect(find(false, 'Scale')).toBeUndefined();
+    expect(find(true, 'Profile selection')?.shape).toMatchObject({ y: 245 });
+    expect(find(false, 'Profile selection')?.shape).toMatchObject({ y: 215 });
   });
 });
 
@@ -124,67 +137,35 @@ describe('toPanel', () => {
     expect(toPanel(150, 100, { left: 50, top: 0, width: 200, height: 400 })).toEqual([240, 120]);
     expect(toPanel(0, 0, { left: 100, top: 100, width: 480, height: 480 })).toEqual([-100, -100]);
   });
-
-  it('uses a 480 pixel display', () => {
-    expect(DISPLAY_SIZE).toBe(480);
-  });
 });
 
 describe('badgePosition', () => {
-  const at = (x: number, y: number, r: number) => badgePosition({ x, y, r });
-
-  it('uses a 13 pixel badge radius', () => {
-    expect(BADGE_RADIUS).toBe(13);
+  it('puts the badge outside the top right corner of a box', () => {
+    expect(badgePosition({ shape: { x: 100, y: 200, w: 50, h: 30 } })).toEqual([154, 196]);
   });
 
-  it('puts the badge up and to the right: (x + 0.6r, y - 0.6r)', () => {
-    expect(at(240, 240, 50)).toEqual([270, 210]);
-    expect(at(100, 300, 20)).toEqual([112, 288]);
-    const [bx, by] = at(165, 272, 50);
-    expect(bx).toBeCloseTo(195);
-    expect(by).toBeCloseTo(242);
+  it('puts the badge halfway along an arc', () => {
+    const [x, y] = badgePosition({ shape: { from: 90, to: 270 } });
+    expect(x).toBeCloseTo(20.5);
+    expect(y).toBeCloseTo(240);
   });
 
-  it('uses an explicit badge position when the hotspot has one (clamped to the display)', () => {
-    expect(badgePosition({ x: 100, y: 410, r: 50, badge: [100, 410] })).toEqual([100, 410]);
-    expect(badgePosition({ x: 240, y: 36, r: 40, badge: [236, 2] })).toEqual([236, 14]);
+  it('uses an explicit badge position', () => {
+    expect(badgePosition({ shape: { x: 100, y: 200, w: 50, h: 30 }, badge: [60, 70] })).toEqual([60, 70]);
   });
 
-  it('accepts a full Hotspot (only x, y and r matter)', () => {
-    expect(badgePosition({ x: 240, y: 240, r: 50, title: 't', text: 'x' } as Hotspot)).toEqual([270, 210]);
+  it('keeps the whole badge on the canvas', () => {
+    expect(badgePosition({ shape: { x: 440, y: 5, w: 40, h: 30 } })).toEqual([466, 14]);
+    expect(badgePosition({ shape: { x: 0, y: 0, w: 10, h: 10 }, badge: [-5, 900] })).toEqual([14, 466]);
   });
+});
 
-  it('clamps to 14 at the top and left edges', () => {
-    expect(at(240, 30, 70)).toEqual([282, 14]); // standby "Status icons": 30 - 42 = -12 -> 14
-    expect(at(240, 36, 40)).toEqual([264, 14]); // "Live readings": 36 - 24 = 12 -> 14
-    expect(at(-50, 240, 10)).toEqual([14, 234]);
-    expect(at(0, 0, 0)).toEqual([14, 14]);
-  });
-
-  it('clamps to 466 at the bottom and right edges', () => {
-    expect(at(460, 240, 30)).toEqual([466, 222]);
-    expect(at(240, 600, 10)).toEqual([246, 466]);
-    expect(at(480, 480, 0)).toEqual([466, 466]);
-  });
-
-  it('keeps exact boundary values', () => {
-    expect(at(14, 14, 0)).toEqual([14, 14]);
-    expect(at(466, 466, 0)).toEqual([466, 466]);
-    expect(at(13.99, 466.01, 0)).toEqual([14, 466]);
-  });
-
-  it('keeps the whole badge on the 480x480 canvas', () => {
-    for (const x of [-100, 0, 10, 240, 470, 480, 600]) {
-      for (const y of [-100, 0, 10, 240, 470, 480, 600]) {
-        for (const r of [0, 10, 40, 120]) {
-          const [bx, by] = at(x, y, r);
-          expect(bx - BADGE_RADIUS).toBeGreaterThanOrEqual(0);
-          expect(by - BADGE_RADIUS).toBeGreaterThanOrEqual(0);
-          expect(bx + BADGE_RADIUS).toBeLessThanOrEqual(DISPLAY_SIZE);
-          expect(by + BADGE_RADIUS).toBeLessThanOrEqual(DISPLAY_SIZE);
-        }
-      }
-    }
+describe('outline', () => {
+  it('draws a closed path for boxes and arcs', () => {
+    expect(outline({ x: 10, y: 20, w: 100, h: 50 })).toBe(
+      'M22 20h76a12 12 0 0 1 12 12v26a12 12 0 0 1 -12 12h-76a12 12 0 0 1 -12 -12v-26a12 12 0 0 1 12 -12z',
+    );
+    expect(outline({ from: 109, to: 241 })).toMatch(/^M[^NaN]+z$/);
   });
 });
 
@@ -215,7 +196,7 @@ describe('nextGesture', () => {
   });
 
   it('taps profile selection on brew when the target is profile', () => {
-    expect(nextGesture('brew', 'profile', true)).toEqual({ kind: 'tap', x: 80, y: 272 });
+    expect(nextGesture('brew', 'profile', true)).toEqual({ kind: 'tap', x: 80, y: 259 });
   });
 
   it.each<[ScreenId, number, number]>([
@@ -272,18 +253,17 @@ describe('screens.ts data integrity', () => {
     expect(NAV_TARGETS).not.toContain('other');
   });
 
-  it.each(ALL_IDS)('%s: every hotspot lies within the 480x480 round display with r > 0', id => {
-    for (const h of SCREENS[id].hotspots) {
-      const label = `${id} / ${h.title}`;
-      expect(Number.isFinite(h.x) && Number.isFinite(h.y) && Number.isFinite(h.r), label).toBe(true);
-      expect(h.r, label).toBeGreaterThan(0);
-      expect(h.x, label).toBeGreaterThanOrEqual(0);
-      expect(h.x, label).toBeLessThanOrEqual(DISPLAY_SIZE);
-      expect(h.y, label).toBeGreaterThanOrEqual(0);
-      expect(h.y, label).toBeLessThanOrEqual(DISPLAY_SIZE);
-      // The centre lies on the round display (radius 240 around its middle).
-      expect(Math.hypot(h.x - 240, h.y - 240), label).toBeLessThanOrEqual(DISPLAY_SIZE / 2);
-    }
+  const layouts = ALL_IDS.flatMap(id => [[id, true], [id, false]] as [ScreenId, boolean][]);
+  it.each(layouts)('%s (scale: %s): every box is on the canvas and does not overlap another one', (id, scale) => {
+    const boxes = visibleHotspots(id, scale).flatMap(({ shape, title }) => ('w' in shape ? [{ ...shape, title }] : []));
+    boxes.forEach((a, i) => {
+      expect(Math.min(a.x, a.y, a.w, a.h), a.title).toBeGreaterThan(0);
+      expect(Math.max(a.x + a.w, a.y + a.h), a.title).toBeLessThanOrEqual(DISPLAY_SIZE);
+      for (const b of boxes.slice(i + 1)) {
+        const overlap = a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+        expect(overlap, `${a.title} / ${b.title}`).toBe(false);
+      }
+    });
   });
 
   it.each(ALL_IDS)('%s: no duplicate hotspot titles; title, text and intro are filled in', id => {

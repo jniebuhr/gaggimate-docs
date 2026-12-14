@@ -7,8 +7,7 @@
 //   node scripts/simulator-screens.mjs --docs        (npm run screenshots)
 //
 // outDir defaults to .simulator-screens/ (one <screen id>.png per screen). With --hotspots, each hotspot
-// from screens.ts is drawn on top (a ring plus a dot per hotspot; needs a Node that runs TypeScript
-// directly, 22.18+ / 23.6+).
+// from screens.ts is outlined (needs Node 22.18+, which runs TypeScript directly).
 // With --docs, the screenshots for the docs page are written to src/assets/images/ScreenUiDescriptions/
 // (00_initscreen.png … 10_welcomescreen.png), transparent outside the round display. Fixed seed and
 // timings give the same pixels on every run, and a file whose pixels are unchanged is not rewritten
@@ -18,6 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { bootAsFirstRun } from '../src/components/touchscreen/firstRun.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SIM = path.join(ROOT, 'public/simulator');
@@ -169,7 +169,7 @@ function roundMask(rgb) {
   return rgba;
 }
 
-/** Draws a ring (radius r) and a centre dot for each hotspot, in amber. */
+/** Outlines each hotspot in amber. */
 function drawHotspots(rgb, hotspots) {
   const plot = (x, y) => {
     if (x < 0 || y < 0 || x >= SIZE || y >= SIZE) return;
@@ -179,10 +179,10 @@ function drawHotspots(rgb, hotspots) {
     rgb[j + 2] = 11;
   };
   for (const h of hotspots) {
-    for (let y = Math.floor(h.y - h.r - 2); y <= h.y + h.r + 2; y++) {
-      for (let x = Math.floor(h.x - h.r - 2); x <= h.x + h.r + 2; x++) {
-        const d = Math.hypot(x - h.x, y - h.y);
-        if (Math.abs(d - h.r) <= 1.2 || d <= 3) plot(x, y);
+    for (let y = 0; y < SIZE; y++) {
+      for (let x = 0; x < SIZE; x++) {
+        if (!contains(h.shape, x, y)) continue;
+        if ([[2, 0], [-2, 0], [0, 2], [0, -2]].some(([dx, dy]) => !contains(h.shape, x + dx, y + dy))) plot(x, y);
       }
     }
   }
@@ -193,32 +193,19 @@ function drawHotspots(rgb, hotspots) {
 const { Simulation } = await import(pathToFileURL(path.join(SIM, 'src/host/Simulation.js')).href);
 const seedProfiles = JSON.parse(fs.readFileSync(path.join(SIM, 'wasm/seed-profiles.json'), 'utf8'));
 
-/**
- * Boots a simulator. With firstRun, the display skips gm_display_prepare(), so it boots like a freshly
- * flashed display (no Wi-Fi configured, setup not done) into the welcome screen. Only this script does
- * that; the docs page always boots a configured machine (patch 0007).
- */
+/** Boots a simulator, with firstRun into the welcome screen. */
 async function boot({ firstRun = false } = {}) {
   const sim = new Simulation({ seed: 1, seedProfiles });
-  if (firstRun) {
-    // Simulation.start() assigns the display module and then calls _gm_display_prepare() on it.
-    let display;
-    Object.defineProperty(sim, 'display', {
-      configurable: true,
-      get: () => display,
-      set: module => {
-        module._gm_display_prepare = () => {};
-        display = module;
-      },
-    });
-  }
+  if (firstRun) bootAsFirstRun(sim);
   await sim.start();
   return sim;
 }
 
 let hotspots = null;
+let contains;
 if (withHotspots) {
   ({ SCREENS: hotspots } = await import(pathToFileURL(path.join(ROOT, 'src/components/touchscreen/screens.ts')).href));
+  ({ contains } = await import(pathToFileURL(path.join(ROOT, 'src/components/touchscreen/shapes.ts')).href));
 }
 
 fs.mkdirSync(outDir, { recursive: true });
@@ -284,7 +271,7 @@ function session(sim) {
   capture('standby');
   tap(240, 240);
   capture('brew');
-  tap(80, 272);
+  tap(80, 259);
   capture('profile');
   swipeUp();
   capture('menu');
