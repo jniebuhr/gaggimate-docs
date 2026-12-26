@@ -1,0 +1,18 @@
+{
+  "name": "GaggiMate Display",
+  "version": "v1.10.0",
+  "funding_url": "https://ko-fi.com/jniebuhr",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        { "path": "/firmware/headless/esp32-s3/bootloader.bin", "offset": 0 },
+        { "path": "/firmware/headless/esp32-s3/partitions.bin", "offset": 32768 },
+        { "path": "/firmware/generic/boot_app0.bin", "offset": 57344 },
+        { "path": "/firmware/headless/esp32-s3/firmware.bin", "offset": 65536 },
+        { "path": "/firmware/headless/esp32-s3/filesystem.bin", "offset": 13172736 }
+      ]
+    }
+  ]
+}
