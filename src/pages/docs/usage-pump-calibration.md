@@ -36,20 +36,26 @@ Select *Kitchen scale*, put the jug under the steam wand and click *Start calibr
 
 ### 2. Set the steam valve at 1 bar
 
-Click *Start run* and open the steam valve. The panel tells you which way to turn it. When it turns green, leave the valve there until the run stops by itself. The run lasts at most 60 seconds; if it ends before the panel has turned green, start it again.
+Click *Start run* and open the steam valve. The panel tells you which way to turn it.
+
+![Set-up run with the valve too far closed](../../assets/images/pump-calibration/turn-valve.png)
+
+When the panel turns green, leave the valve there until the run stops by itself. The run lasts at most 60 seconds; if it ends before the panel has turned green, start it again.
 
 ![Set-up run with the valve in the right place](../../assets/images/pump-calibration/set-up.png)
 
 ### 3. Weigh two runs
 
 1. Empty the jug, tare the scale with it, and put the jug back under the wand.
-2. Click *Start run*. The machine builds the pressure, pumps for 30 seconds and stops.
+2. Click *Start run*. The machine builds the pressure, pumps for 30 seconds and stops. The flow can be lower than in the set-up run.
 3. Weigh the jug, enter the grams and click *Next*.
 4. Do the same for the 60 second run.
 
 *Repeat run* discards the weight and takes you back to the start of that run.
 
 Don't touch the steam valve between the two runs. If you did, empty the jug and click *Repeat set-up*.
+
+![Measuring run](../../assets/images/pump-calibration/measuring.png)
 
 ![Entering the weight](../../assets/images/pump-calibration/weight.png)
 
