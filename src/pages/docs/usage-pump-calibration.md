@@ -76,7 +76,6 @@ The last screen shows the flow before and after the calibration. Click *Save to 
 | Message | What to do |
 | --- | --- |
 | *Open the valve a little* or *Close the valve a little* does not go away | Keep turning in that direction, a little at a time. |
-| *The flow averaged … ml/s, below 2 ml/s* | Click *Repeat set-up* and open the valve a little. |
 | *Check the weight: the machine estimates … ml* | Correct the weight. Tare the scale with the empty jug. |
 | *The 60 s run must weigh more than the 30 s run* | Correct the weight, or click *Back* to correct the one of the 30 second run. |
 | *The factor … is outside the plausible range* | Correct the weights. If the valve was moved between the two runs, click *Repeat set-up*. |
