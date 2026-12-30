@@ -151,11 +151,11 @@ You perform these modifications at your own risk. Take your time, always unplug 
 
 ## Shopping List
 
-You do not need a custom Profitec kit—the **Gaggia Classic Pro / Evo / E24 (2019–2025) Pro Kit** fits well with just one extra crimp terminal and a splash-proof 2-way splice:
+You do not need a custom Profitec kit—the **Gaggia Classic Pro / Evo / E24 (2019–2025) Pro Kit** fits well with just one extra female spade terminal:
 
 <CB>**GaggiMate Pro Kit (Gaggia Classic Pro / Evo / E24, 2019–2025):** Choose the **M4 K-Type** variant.</CB>
 <CB>**Included electronics:** GaggiMate Pro PCB Rev 1.1, **LilyGo T-RGB 2.1"** touch display (**J10** power only; **J5** stays empty), **Finglai SSR-40DA**, M4 K-Type thermocouple, 0–1.6 MPa (16 bar) pressure transducer, G1/8 push-fit tee, **straight push-fit transducer adapter**, PTFE tubing + cutter, and HV/LV wiring.</CB>
-<CB>**Extra small parts:** **1× insulated 6.35 mm female spade connector** (0.5–1.5 mm² red, standard insulated or heat-shrink, to adapt the red solenoid wire) and **1× splash-proof 2-way wire splice**—for example an **adhesive-lined heat-shrink butt splice**, a **soldered joint sealed with heat-shrink tubing**, or a **2-way WAGO 221 inside a splash-proof Gelbox**. *(Note: some build photos still show a bare WAGO 221—that was an initial build mistake later corrected; never leave an unprotected IP20 WAGO near water fittings.)*</CB>
+<CB>**Extra small parts:** **1× insulated 6.35 mm female spade connector** (0.5–1.5 mm² red, standard insulated or heat-shrink, to adapt the red solenoid wire). *(Optional—only if you decide to trim off the unused brown Connect plug on the blue Neutral harness instead of insulating it with heat-shrink/tape: **1× splash-proof 2-way wire splice**, such as an **adhesive-lined heat-shrink crimp butt splice** or a **2-way WAGO 221 inside a splash-proof Gelbox**. Never solder 230 V mains wires and never leave an unprotected IP20 WAGO near water fittings.)*</CB>
 <CB>**PCB enclosure & display mount (MUST):** Not included in the Gaggia Classic kit. Self-print the [Pro Rev 1 PCB enclosure](https://github.com/gaggimate/parts/tree/main/stls/pcb/gaggimate-pro-rev1) and [display housing](https://github.com/gaggimate/parts/tree/main/stls/display) in **PETG, ABS, or ASA** (never PLA; see [Printed Parts](/docs/sourcing-printed-parts)), or simply buy the housings together with your kit at [shop.gaggimate.eu](https://shop.gaggimate.eu/).</CB>
 
 | Part | What You Use | Notes |
@@ -582,9 +582,14 @@ Unlike the Gaggia Classic, Profitec uses standard European wire colors: <Tokens 
 
 #### Stock Blue Neutral (N) Harness
 
-<CB>**Prep & reuse the blue Neutral harness:** Cut off the **brown spade marked Connect** (red circle in **Figure 4.2(b)**), strip the ends (~11 mm for a WAGO 221, or per your connector spec), and rejoin both blue wires with a **splash-proof 2-way connection**—use an **adhesive-lined heat-shrink butt splice**, a **soldered + heat-shrink joint**, or a **WAGO 221 inside a splash-proof Gelbox**, and zip-tie it away from water fittings. Leave the already-stripped bare-wire end from the stock PID terminal intact so it inserts straight into **J2 → N** on the PCB later (if any wire end is solder-tinned, clip and strip fresh copper before clamping). Route the harness to the bottom main switch, lower boiler safety thermostat, 3-way solenoid, and pump thermal cut-off (see Figure 4.2(a)–(b), Figure 4.3(a)–(c), and Figure 4.4(a)–(b)).</CB>
+<CB>**Prep & reuse the blue Neutral harness (two clean options):**</CB>
 
-<Tokens type="warn" icon>**Note on Figure 4.4(a):** The **bare WAGO 221** visible above the boiler in the photo was an early build mistake and was **later replaced**—a bare WAGO 221 is only IP20 (not splash-proof) and should not sit unprotected under plumbing fittings. Always use a sealed/splash-proof splice.</Tokens>
+- **Option A — Easiest, no cutting:** Leave the factory crimp intact! Simply slip **heat-shrink tubing** over the unused **brown spade labeled Connect** (red circle in **Figure 4.2(b)**) or wrap it thoroughly with **electrical tape** so no metal contact is exposed, and zip-tie it cleanly away.
+- **Option B — Optional slimmer splice (as shown in the build photos):** If you prefer to remove the stub, cut off the **brown Connect spade**, strip the ends (~11 mm for a WAGO 221, or per your connector spec), and rejoin both blue wires using an **adhesive-lined heat-shrink crimp butt splice** or a **2-way WAGO 221 inside a splash-proof Gelbox**—do **not** solder 230 V mains wires.
+
+<CB>**Route the Neutral harness:** Keep the already-stripped bare-wire end from the stock PID terminal intact so it inserts straight into **J2 → N** on the PCB later (if any wire end is solder-tinned, clip and strip fresh copper before clamping). Route the harness to the bottom main switch, lower boiler safety thermostat, 3-way solenoid, and pump thermal cut-off (see Figure 4.2(a)–(b), Figure 4.3(a)–(c), and Figure 4.4(a)–(b)).</CB>
+
+<Tokens type="warn" icon>**Note on Figure 4.4(a):** The **bare WAGO 221** visible above the boiler came from an initial build where the brown plug was cut off, and was **later replaced**—either keep the brown plug uncut and seal it with **heat-shrink tubing or electrical tape**, or use a sealed crimp butt splice / Gelbox (a bare WAGO 221 is only IP20 and should not sit unprotected near water fittings, and 230 V mains wires should not be soldered).</Tokens>
 
 <figure class="my-4">
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start max-w-3xl mx-auto">
@@ -592,7 +597,7 @@ Unlike the Gaggia Classic, Profitec uses standard European wire colors: <Tokens 
       <Lightbox src={img_52} width={360} alt="Stock blue Neutral harness removed" caption="(a) Stock blue Neutral harness." />
     </div>
     <div class="flex flex-col items-center">
-      <Lightbox src={img_53} width={360} alt="Marked Connect spade on blue Neutral harness" caption="(b) Cut off the circled brown Connect spade, strip both ends, and join with a splash-proof 2-way connector." />
+      <Lightbox src={img_53} width={360} alt="Marked Connect spade on blue Neutral harness" caption="(b) Circled brown Connect spade: insulate with heat-shrink/tape (Option A) or trim &amp; crimp/Gelbox splice (Option B)." />
     </div>
   </div>
   <figcaption class="mt-2 text-sm italic text-slate-600 text-center">
@@ -674,7 +679,12 @@ Unlike the Gaggia Classic, Profitec uses standard European wire colors: <Tokens 
 
 #### Stock Gray Line (L) Harness
 
-<CB>**Prep & reuse the gray Line (L) harness:** Take the original <Tokens color="grey">Gray (L)</Tokens> harness shown in **Figure 4.7**, **clip off the single white spade connector at the very top of the photo, and strip ~8–10 mm of insulation**—that stripped bare wire plugs straight into **J2 → L** on the PCB later. Use the remaining factory plugs on the harness to connect switched Live at the main switch (**Figure 4.8(a)**), mate the white wire of the green **LAMP I/O** indicator light (**Figure 4.8(b)**, circle 2), and feed **SSR Pin 1** via the yellow wire's spade coupler (**Figure 4.8(c)**).</CB>
+<CB>**Prep & reuse the gray Line (L) harness (two clean options):**</CB>
+
+- **Option A — No cutting (kit wire extension):** Don't want to cut the factory gray harness? Take a leftover **gray or blue jumper wire from the GaggiMate kit**, plug its male spade end into the single white female spade connector at the very top of **Figure 4.7**, insulate the connection cleanly with **heat-shrink tubing or electrical tape**, and clamp the kit wire's pre-stripped bare end into **J2 → L** later.
+- **Option B — Direct strip (less wire bulk):** Clip off the single white spade connector at the very top of **Figure 4.7** and strip ~8–10 mm of insulation to insert directly into **J2 → L**.
+
+<CB>**Finish the remaining Line connections:** Use the remaining factory plugs on the gray harness to connect switched Live at the main switch (**Figure 4.8(a)**), mate the white wire of the green **LAMP I/O** indicator light (**Figure 4.8(b)**, circle 2), and feed **SSR Pin 1** via the yellow wire's spade coupler (**Figure 4.8(c)**).</CB>
 
 <figure class="my-4 flex flex-col items-center">
   <Lightbox
@@ -683,7 +693,7 @@ Unlike the Gaggia Classic, Profitec uses standard European wire colors: <Tokens 
     alt="Stock gray Line harness ready for reuse"
   />
   <figcaption class="mt-2 text-sm italic text-slate-600 text-center">
-    Figure 4.7: Stock gray Line harness—clip off the white spade at the very top and strip it for J2 → L.
+    Figure 4.7: Stock gray Line harness—extend the top white spade with a spare kit wire (no cutting), or clip and strip ~8–10 mm for J2 → L.
   </figcaption>
 </figure>
 
@@ -822,7 +832,7 @@ On the Profitec GO front switch stack, the physical switch order from top to bot
 
 #### Plug everything into the PCB & mount enclosure
 
-All wires from the GaggiMate Pro kit come **pre-prepared** with stripped ends or JST plugs, and your reused stock blue (N) and gray (L) harnesses end in stripped leads (L after clipping the top spade in **Figure 4.7**). Never insert solder-tinned wire ends into spring terminals (J2, Temp, J3).
+All wires from the GaggiMate Pro kit come **pre-prepared** with stripped ends or JST plugs, and your reused stock blue (N) and gray (L) harnesses end in stripped leads (L extended with a kit wire, or stripped after clipping the top spade in **Figure 4.7**). Never insert solder-tinned wire ends into spring terminals (J2, Temp, J3).
 
 <CB>**Clamp the spring terminals (J2, Temp, J3):** Press down the **orange lever** on each slot, push the stripped wire end cleanly in, and release the lever so it clamps tight (give each wire a gentle tug to be sure):</CB>
 
@@ -833,7 +843,9 @@ All wires from the GaggiMate Pro kit come **pre-prepared** with stripped ends or
 <CB>**Plug in all JST connectors:** Make sure every JST plug is firmly seated on the PCB—**J9** (Buttons), **SSR** (3-pin control cable), and **J10** (Screen power). **J5** stays empty.</CB>
 <CB>**Enclose & place the PCB (MUST):** Follow the arrow color coding in **Figure 5.4(a)–(b)**—**green arrows** mark the **Low-Voltage (LV)** routing path along the left/top, while **red arrows** mark the **High-Voltage (HV)** path kept cleanly separated along the right. **You MUST install the PCB inside a closed protective PCB enclosure** ([Printed Parts](/docs/sourcing-printed-parts) / [GitHub STLs](https://github.com/gaggimate/parts/tree/main/stls/pcb/gaggimate-pro-rev1) in PETG/ABS/ASA, or bought from [shop.gaggimate.eu](https://shop.gaggimate.eu/)) so moisture, splash water, and accidental **230 V** contact can never reach the board. Position the closed enclosure and secured pressure sensor neatly in the rear compartment away from heat, water, and the re-installed water tank bracket.</CB>
 
-<Tokens type="danger" icon>**Important note on Figure 5.4(b)–(c):** The PCB is shown **open without a housing in Figure 5.4(b)–(c) strictly for visual clarity** so you can see the connectors. **Never power on or operate the machine with an exposed PCB!** Double-check **J2 (DANGER HV)** top to bottom—**P = Green**, **V = Red**, **N = Blue**, **L = Gray**—before closing the enclosure.</Tokens>
+<div class="bg-red-100 border-2 border-red-500 text-red-900 px-4 py-3 rounded-lg my-4" role="alert">
+  <strong class="font-bold text-red-900">⚠️ Important note on Figure 5.4(b)–(c):</strong> The PCB is shown <strong>open without a housing strictly for visual clarity</strong> so you can see the connectors. <strong>Never power on or operate the machine with an exposed PCB!</strong> Double-check <strong>J2 (DANGER HV)</strong> top to bottom—<strong>P = Green</strong>, <strong>V = Red</strong>, <strong>N = Blue</strong>, <strong>L = Gray</strong>—before closing the enclosure.
+</div>
 
 <figure class="my-4">
   <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
@@ -897,7 +909,9 @@ Before plugging the machine into the wall, keep the machine **unplugged** and ve
 
 <CB>**Button it back up:** Unplug from the wall, double-check any panel ground wires (if your machine uses them), and screw the rear panel and top cup tray back in without pinching any wires or the **J10** display cable.</CB>
 
-<Tokens type="danger" icon>**One last check:** Confirm the PCB enclosure is secure and every metal chassis/boiler ground wire is properly seated before closing the case.</Tokens>
+<div class="bg-red-100 border-2 border-red-500 text-red-900 px-4 py-3 rounded-lg my-4" role="alert">
+  <strong class="font-bold text-red-900">⚠️ One last check:</strong> Confirm the PCB enclosure is secure and every metal chassis/boiler ground wire is properly seated before closing the case.
+</div>
 
 ### Congratulations
 
