@@ -111,23 +111,31 @@ import img_80 from "../../assets/images/community/profitec-go/80_lv_8_ansicht_vo
   </figcaption>
 </figure>
 
-<Tokens type="info" icon>**Schematic Note:** In **Figure 0.1**, SSR pins `1/2` and `+3/-4` are mirrored for clean wire routing—on the physical **`Finglai SSR-40DA`**, `+3 / -4` (DC) sits on the **left** and `1 / 2` (AC) sits on the **right**. Always follow the numbers printed on the SSR itself. (`PRO100` is Profitec's schematic code for the Profitec GO, and `No Alba` means without the tank-light add-on.)</Tokens>
+<Tokens type="info" icon>**Schematic Note:** In **Figure 0.1**, SSR pins **1/2** and **+3/-4** are mirrored for clean wire routing—on the physical **Finglai SSR-40DA**, **+3 / -4** (DC) sits on the **left** and **1 / 2** (AC) sits on the **right**. Always follow the numbers printed on the SSR itself. (PRO100 is Profitec's schematic code for the Profitec GO, and No Alba means without the tank-light add-on.)</Tokens>
 
 ## Contents
 
 ## Foreword
 
-If you encounter any issues or have suggestions to simplify sourcing or wiring, join the [Profitec GO thread on Discord](https://discord.com/channels/951416527721230336/1587577647423299584) or ask in `#gaggimate-help` on the [GaggiMate Discord](https://discord.gaggimate.eu/).
+If you encounter any issues or have suggestions to simplify sourcing or wiring, join the [Profitec GO thread on Discord](https://discord.com/channels/951416527721230336/1587577647423299584) or ask in **#gaggimate-help** on the [GaggiMate Discord](https://discord.gaggimate.eu/).
 
 This guide walks you step by step through installing the **GaggiMate Pro Kit** on a **Profitec GO** while keeping the stock vibration pump, steam system, analog pressure gauge, and safety thermostats in place.
 
 The Profitec GO actually has plenty of space inside, and you can reuse the original blue Neutral and gray Line harnesses—so the mod is much cleaner and easier than it might look at first glance. You swap out the stock PID and SSR for the **GaggiMate Pro Rev 1.1** hardware, wire the brew and steam switches as low-voltage inputs, and tee into the pressure line.
 
-<Tokens type="info" icon>**Scope Note:** This guide is written specifically for the **GaggiMate Pro Rev 1.1** PCB. If you use an older or newer board revision, it is up to you to adapt if needed (the input labels are essentially the same). **A PCB housing and display mount are not included** in the Gaggia Classic kit for the Profitec GO and their installation is **not part of this guide**. However, **using a closed, protective PCB enclosure is a strict MUST** so moisture, splashes, and accidental `230 V` contact can never reach the board—you can print both housings yourself ([Printed Parts](/docs/sourcing-printed-parts) / [GitHub STLs](https://github.com/gaggimate/parts)) in **PETG, ABS, or ASA** (never PLA), or order them directly from [shop.gaggimate.eu](https://shop.gaggimate.eu/). You can peek at **Figure 6.1** at the end for one example of the finished display.</Tokens>
+<div class="bg-red-100 border-2 border-red-500 text-red-800 px-5 py-4 rounded-lg my-4" role="alert">
+  <h3 class="!mt-0 !mb-2 text-lg font-bold text-red-800">⚠️ Important Warning &amp; Scope</h3>
+  <p class="!my-1">
+    This guide is written specifically for the <strong>GaggiMate Pro Rev 1.1</strong> PCB. If you use an older or newer board revision, it is up to you to adapt if needed (the input labels are essentially the same). <strong>A PCB housing and display mount are not included</strong> in the Gaggia Classic kit for the Profitec GO, and their installation is <strong>not part of this guide</strong>.
+  </p>
+  <p class="!mt-2 !mb-0">
+    <strong class="text-red-900">Closed PCB Enclosure Required:</strong> Using a closed, protective PCB enclosure is a <strong>strict MUST</strong> so moisture, splashes, and accidental <strong>230 V</strong> contact can never reach the board—you can print both housings yourself (<a href="/docs/sourcing-printed-parts" class="underline font-semibold text-red-900">Printed Parts</a> / <a href="https://github.com/gaggimate/parts" class="underline font-semibold text-red-900">GitHub STLs</a>) in <strong>PETG, ABS, or ASA</strong> (never PLA), or order them directly from <a href="https://shop.gaggimate.eu/" class="underline font-semibold text-red-900">shop.gaggimate.eu</a>. You can peek at <strong>Figure 6.1</strong> at the end for one example of the finished display.
+  </p>
+</div>
 
 #### A Note for the Pros
 
-Using the spare `M4` threaded hole on top of the brass boiler requires zero boiler modifications and works right out of the box with the GCP `M4 K-Type` kit. If you have a **Rev 1.1** PCB and want slightly faster thermal response later on, you can swap the stock NTC probe for an immersed `1/8"` probe (see *Notes & Gotchas*).
+Using the spare M4 threaded hole on top of the brass boiler requires zero boiler modifications and works right out of the box with the GCP M4 K-Type kit. If you have a **Rev 1.1** PCB and want slightly faster thermal response later on, you can swap the stock NTC probe for an immersed 1/8" probe (see *Notes & Gotchas*).
 
 ### Best Practices
 
@@ -145,28 +153,28 @@ You perform these modifications at your own risk. Take your time, always unplug 
 
 You do not need a custom Profitec kit—the **Gaggia Classic Pro / Evo / E24 (2019–2025) Pro Kit** fits well with just one extra crimp terminal and a splash-proof 2-way splice:
 
-<CB>**GaggiMate Pro Kit (`Gaggia Classic Pro / Evo / E24, 2019–2025`):** Choose the **`M4 K-Type`** variant.</CB>
-<CB>**Included electronics:** `GaggiMate Pro PCB Rev 1.1`, `LilyGo T-RGB 2.1"` touch display (`J10` power only; `J5` stays empty), `Finglai SSR-40DA`, `M4 K-Type` thermocouple, `0–1.6 MPa` (`16 bar`) pressure transducer, `G1/8` push-fit tee, **straight push-fit transducer adapter**, PTFE tubing + cutter, and HV/LV wiring.</CB>
-<CB>**Extra small parts:** **1× insulated `6.35 mm` female spade connector** (`0.5–1.5 mm²` red, standard insulated or heat-shrink, to adapt the red solenoid wire) and **1× splash-proof 2-way wire splice**—for example an **adhesive-lined heat-shrink butt splice**, a **soldered joint sealed with heat-shrink tubing**, or a **2-way WAGO 221 inside a splash-proof Gelbox**. *(Note: some build photos still show a bare WAGO 221—that was an initial build mistake later corrected; never leave an unprotected IP20 WAGO near water fittings.)*</CB>
+<CB>**GaggiMate Pro Kit (Gaggia Classic Pro / Evo / E24, 2019–2025):** Choose the **M4 K-Type** variant.</CB>
+<CB>**Included electronics:** GaggiMate Pro PCB Rev 1.1, **LilyGo T-RGB 2.1"** touch display (**J10** power only; **J5** stays empty), **Finglai SSR-40DA**, M4 K-Type thermocouple, 0–1.6 MPa (16 bar) pressure transducer, G1/8 push-fit tee, **straight push-fit transducer adapter**, PTFE tubing + cutter, and HV/LV wiring.</CB>
+<CB>**Extra small parts:** **1× insulated 6.35 mm female spade connector** (0.5–1.5 mm² red, standard insulated or heat-shrink, to adapt the red solenoid wire) and **1× splash-proof 2-way wire splice**—for example an **adhesive-lined heat-shrink butt splice**, a **soldered joint sealed with heat-shrink tubing**, or a **2-way WAGO 221 inside a splash-proof Gelbox**. *(Note: some build photos still show a bare WAGO 221—that was an initial build mistake later corrected; never leave an unprotected IP20 WAGO near water fittings.)*</CB>
 <CB>**PCB enclosure & display mount (MUST):** Not included in the Gaggia Classic kit. Self-print the [Pro Rev 1 PCB enclosure](https://github.com/gaggimate/parts/tree/main/stls/pcb/gaggimate-pro-rev1) and [display housing](https://github.com/gaggimate/parts/tree/main/stls/display) in **PETG, ABS, or ASA** (never PLA; see [Printed Parts](/docs/sourcing-printed-parts)), or simply buy the housings together with your kit at [shop.gaggimate.eu](https://shop.gaggimate.eu/).</CB>
 
 | Part | What You Use | Notes |
 | :--- | :--- | :--- |
-| **Controller & Screen** | `GaggiMate Pro Rev 1.1` + `LilyGo T-RGB 2.1"` | **MUST** sit inside a closed PCB enclosure; display uses `J10` power only |
-| **SSR** | `Finglai SSR-40DA` *(from kit)* | Replaces the stock SSR (needs `3.3 V`-compatible trigger) |
-| **Thermocouple** | `M4 K-Type` *(from kit)* | Screws into the empty `M4` hole on top of the boiler |
-| **Pressure Sensor** | `0–1.6 MPa` (`16 bar`) transducer + `G1/8` tee + **straight** adapter *(from kit)* | Connects onto the copper gauge capillary below the OPV |
+| **Controller & Screen** | **GaggiMate Pro Rev 1.1** + **LilyGo T-RGB 2.1"** | **MUST** sit inside a closed PCB enclosure; display uses **J10** power only |
+| **SSR** | **Finglai SSR-40DA** *(from kit)* | Replaces the stock SSR (needs 3.3 V-compatible trigger) |
+| **Thermocouple** | **M4 K-Type** *(from kit)* | Screws into the empty M4 hole on top of the boiler |
+| **Pressure Sensor** | 0–1.6 MPa (16 bar) transducer + G1/8 tee + **straight** adapter *(from kit)* | Connects onto the copper gauge capillary below the OPV |
 | **Stock Safety Parts** | Both boiler safety thermostats + stock NTC | Left untouched (the old NTC stays in place as a plug) |
 
 ### Tools & Consumables
 
 Lay everything out before opening the machine:
 
-<CB>**Multimeter** — for checking continuity, protective earth (`PE`), and verifying HV/LV isolation throughout the install</CB>
-<CB>**Hex / Allen keys (`2.5 mm` and `3 mm`)** — for the top cup tray, back panel, and tank bracket</CB>
-<CB>**Open-end wrenches (`14 mm`, `17 mm`, or adjustable spanner)** — grab two so you can counter-hold brass fittings</CB>
+<CB>**Multimeter** — for checking continuity, protective earth (PE), and verifying HV/LV isolation throughout the install</CB>
+<CB>**Hex / Allen keys (2.5 mm and 3 mm)** — for the top cup tray, back panel, and tank bracket</CB>
+<CB>**Open-end wrenches (14 mm, 17 mm, or adjustable spanner)** — grab two so you can counter-hold brass fittings</CB>
 <CB>**Screwdrivers** — Phillips and a small flathead (great for PCB terminals and tight spade plugs)</CB>
-<CB>**Wire stripper & crimping tool** — a proper ratcheting crimping tool (`SN-02C` or similar) is strongly recommended for reliable, wiggle-free connections (a simple crimping plier works, though a dedicated crimper is much safer), plus a **heat gun** if using heat-shrink connectors (avoid open flames near insulation)</CB>
+<CB>**Wire stripper & crimping tool** — a proper ratcheting crimping tool (SN-02C or similar) is strongly recommended for reliable, wiggle-free connections (a simple crimping plier works, though a dedicated crimper is much safer), plus a **heat gun** if using heat-shrink connectors (avoid open flames near insulation)</CB>
 <CB>**PTFE tube cutter** *(included in the kit)*</CB>
 <CB>**Consumables** *(not included in kit)* — electrically non-conductive thermal paste, PTFE tape, electrical tape / heat-shrink, zip ties, labels, and a small glass for screws</CB>
 
@@ -184,7 +192,7 @@ Lay everything out before opening the machine:
 
 #### Check all the parts
 
-<CB>Inspect every PCB, sensor, SSR, and plumbing fitting before opening the espresso machine (see Figure 1.1(a)–(c)). Confirm that you have a **Rev 1.1** controller PCB (this guide targets `Rev 1.1`; older or newer revisions are up to you to adapt, though inputs remain essentially the same).</CB>
+<CB>Inspect every PCB, sensor, SSR, and plumbing fitting before opening the espresso machine (see Figure 1.1(a)–(c)). Confirm that you have a **Rev 1.1** controller PCB (this guide targets Rev 1.1; older or newer revisions are up to you to adapt, though inputs remain essentially the same).</CB>
 
 <figure class="my-4">
   <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
@@ -407,7 +415,7 @@ Lay everything out before opening the machine:
   </figcaption>
 </figure>
 
-<CB>**Clear the old harness leads & orange lamps:** Leave the bottom main power switch wired, and **keep the short factory bridge wires on the boiler safety thermostats and heating element connected**. Only unplug the old harness leads running between the **switches, SSR, PID, 3-way solenoid, and pump**, and pull out both **orange indicator lamps** so they can't accidentally stay powered (see Figure 2.10(a)–(c)). **Reuse the empty orange plastic caps as blanking plugs:** once the lamp sockets are removed, simply push the empty orange push-fit caps back into the front panel holes (`Figure 2.11`). Set the stock **blue (`N`)** and **gray (`L`)** harnesses aside to reuse in HV Wiring, and collect all unused PID, NTC, SSR, and spare wires in a small bag—that way you can easily revert the machine to stock later or reuse them in another build.</CB>
+<CB>**Clear the old harness leads & orange lamps:** Leave the bottom main power switch wired, and **keep the short factory bridge wires on the boiler safety thermostats and heating element connected**. Only unplug the old harness leads running between the **switches, SSR, PID, 3-way solenoid, and pump**, and pull out both **orange indicator lamps** so they can't accidentally stay powered (see Figure 2.10(a)–(c)). **Reuse the empty orange plastic caps as blanking plugs:** once the lamp sockets are removed, simply push the empty orange push-fit caps back into the front panel holes (Figure 2.11). Set the stock **blue (N)** and **gray (L)** harnesses aside to reuse in HV Wiring, and collect all unused PID, NTC, SSR, and spare wires in a small bag—that way you can easily revert the machine to stock later or reuse them in another build.</CB>
 
 <figure class="my-4">
   <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
@@ -443,11 +451,11 @@ Lay everything out before opening the machine:
 
 ## 3. Plumbing & Sensor installation
 
-#### `M4 K-Type` Thermocouple
+#### M4 K-Type Thermocouple
 
-Look on top of the brass boiler, front-right behind the heater leads: there is already an **empty `M4` threaded hole** waiting for you (it is open from the factory with no plug or screw inside). Leave both stock safety thermostats untouched on the boiler.
+Look on top of the brass boiler, front-right behind the heater leads: there is already an **empty M4 threaded hole** waiting for you (it is open from the factory with no plug or screw inside). Leave both stock safety thermostats untouched on the boiler.
 
-<CB>**Make room:** Unplug the upper boiler spades right above the `M4` hole for a moment so you can reach straight down (see Figure 3.1(a)–(b)).</CB>
+<CB>**Make room:** Unplug the upper boiler spades right above the M4 hole for a moment so you can reach straight down (see Figure 3.1(a)–(b)).</CB>
 
 <figure class="my-4">
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start max-w-3xl mx-auto">
@@ -463,9 +471,9 @@ Look on top of the brass boiler, front-right behind the heater leads: there is a
   </figcaption>
 </figure>
 
-<CB>**Thread in the thermocouple & check isolation:** Put a dab of **non-conductive thermal paste** on the `M4` threads, screw the thermocouple in **gently by hand** without twisting the wire, check with your multimeter that both wires read **`OL`** (ungrounded) to the brass boiler, and plug the boiler spades back on firmly (see Figure 3.2(a)–(c)).</CB>
+<CB>**Thread in the thermocouple & check isolation:** Put a dab of **non-conductive thermal paste** on the M4 threads, screw the thermocouple in **gently by hand** without twisting the wire, check with your multimeter that both wires read **OL** (ungrounded) to the brass boiler, and plug the boiler spades back on firmly (see Figure 3.2(a)–(c)).</CB>
 
-<Tokens type="warn" icon>Rotate the cable gently along as you screw it in and never over-tighten—the thin thermocouple junction inside breaks easily. Leave clamping Red (`T+`) and Blue (`T-`) into the PCB for **LV Wiring**.</Tokens>
+<Tokens type="warn" icon>Rotate the cable gently along as you screw it in and never over-tighten—the thin thermocouple junction inside breaks easily. Leave clamping Red (T+) and Blue (T-) into the PCB for **LV Wiring**.</Tokens>
 
 <figure class="my-4">
   <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
@@ -486,7 +494,7 @@ Look on top of the brass boiler, front-right behind the heater leads: there is a
 
 #### Open the capillary connection
 
-<Tokens type="info" icon>The Profitec GO uses standard `1/8"` (`G1/8`) brass fittings right under the OPV, where the coiled copper tube runs to the front pressure gauge. Tapping in here keeps your stock gauge working too.</Tokens>
+<Tokens type="info" icon>The Profitec GO uses standard 1/8" (G1/8) brass fittings right under the OPV, where the coiled copper tube runs to the front pressure gauge. Tapping in here keeps your stock gauge working too.</Tokens>
 
 <CB>**Remove the OPV drain hose & loosen the capillary nut:** Pull off the silicone drain tube from the OPV barb so your wrench has room, then hold the brass tee steady with a second wrench while loosening the nut on the copper capillary tube by **turning left (counter-clockwise)**—all pipe fittings and nuts loosen by turning left (see Figure 3.3(a)–(b)).</CB>
 
@@ -504,9 +512,9 @@ Look on top of the brass boiler, front-right behind the heater leads: there is a
   </figcaption>
 </figure>
 
-#### Install the `G1/8` T-fitting
+#### Install the G1/8 T-fitting
 
-<CB>**Screw in the kit tee:** Wrap `3–4` turns of **PTFE tape** clockwise around the male `1/8"` thread (keep the hole open!), screw the white push-fit tee into the brass tee, and tighten the copper capillary nut back onto the top (see Figure 3.4(a)–(b)).</CB>
+<CB>**Screw in the kit tee:** Wrap 3–4 turns of **PTFE tape** clockwise around the male 1/8" thread (keep the hole open!), screw the white push-fit tee into the brass tee, and tighten the copper capillary nut back onto the top (see Figure 3.4(a)–(b)).</CB>
 
 <figure class="my-4">
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start max-w-3xl mx-auto">
@@ -524,11 +532,11 @@ Look on top of the brass boiler, front-right behind the heater leads: there is a
 
 #### Connecting the transducer
 
-<CB>**Attach the straight adapter & PTFE tube:** Screw the **straight push-fit adapter** from the kit onto the `G1/4` pressure transducer—the sensor's **black O-ring seals on its own** (no PTFE tape needed on the sensor thread). Cut the `4×6 mm` PTFE tubing cleanly square to whatever length suits where you place your pressure sensor (tucked low in the back away from heat and secured with a zip tie/velcro away from the vibrating pump and tank bracket works well). Push both tube ends firmly into the tee and straight adapter until they hit the internal stop (to release a push-fit tube later, press the white collar ring inward while pulling). See Figure 3.5(a)–(c).</CB>
+<CB>**Attach the straight adapter & PTFE tube:** Screw the **straight push-fit adapter** from the kit onto the G1/4 pressure transducer—the sensor's **black O-ring seals on its own** (no PTFE tape needed on the sensor thread). Cut the 4×6 mm PTFE tubing cleanly square to whatever length suits where you place your pressure sensor (tucked low in the back away from heat and secured with a zip tie/velcro away from the vibrating pump and tank bracket works well). Push both tube ends firmly into the tee and straight adapter until they hit the internal stop (to release a push-fit tube later, press the white collar ring inward while pulling). See Figure 3.5(a)–(c).</CB>
 
 <Tokens type="info" icon>**Prefill or bleed the pressure tube:** Either **prefill the PTFE tube with water** before pushing it into the transducer adapter, or **bleed out trapped air after a short test run** (power off, unplug, hold a rag underneath, and crack the adapter slightly) so air bubbles do not skew your pressure readings.</Tokens>
 
-<Tokens type="info" icon>**OPV Tip:** The stock OPV usually opens around `9–10 bar` (adjustable through the `- P +` slot under the top cup tray). If you plan to brew profiles above `9 bar`, open it slightly toward `11–12 bar` during your final tests.</Tokens>
+<Tokens type="info" icon>**OPV Tip:** The stock OPV usually opens around 9–10 bar (adjustable through the **- P +** slot under the top cup tray). If you plan to brew profiles above 9 bar, open it slightly toward 11–12 bar during your final tests.</Tokens>
 
 <figure class="my-4">
   <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
@@ -553,11 +561,11 @@ Look on top of the brass boiler, front-right behind the heater leads: there is a
 
 ## 4. HV Wiring
 
-Unlike the Gaggia Classic, Profitec uses standard European wire colors: <Tokens color="blue">Blue (`N`)</Tokens> is Neutral across heater, pump, valve, and power light; <Tokens color="brown">Brown (`L`)</Tokens> / <Tokens color="grey">Gray (`L`)</Tokens> is switched Live from the main power switch; <Tokens color="earth">Green/Yellow (`PE`)</Tokens> is Earth. Keep **Figure 0.1** handy for each cable below.
+Unlike the Gaggia Classic, Profitec uses standard European wire colors: <Tokens color="blue">Blue (N)</Tokens> is Neutral across heater, pump, valve, and power light; <Tokens color="brown">Brown (L)</Tokens> / <Tokens color="grey">Gray (L)</Tokens> is switched Live from the main power switch; <Tokens color="earth">Green/Yellow (PE)</Tokens> is Earth. Keep **Figure 0.1** handy for each cable below.
 
 #### Mount the Kit Solid-State Relay (SSR)
 
-<Tokens type="warn" icon>**Use the SSR from the kit:** The original Profitec SSR needs at least `4 V` to switch, while the GaggiMate PCB outputs `3.3 V`. Always mount the kit's **`Finglai SSR-40DA`**.</Tokens>
+<Tokens type="warn" icon>**Use the SSR from the kit:** The original Profitec SSR needs at least 4 V to switch, while the GaggiMate PCB outputs 3.3 V. Always mount the kit's **Finglai SSR-40DA**.</Tokens>
 
 <CB>**Mount the SSR:** Spread a thin film of **non-conductive thermal paste** on the metal backplate of the kit SSR and bolt it onto the divider bracket above the PID housing—you can **reuse one mounting screw from the original SSR** (steady the SSR with your hand when tightening terminals later so it doesn't twist; see Figure 4.1).</CB>
 
@@ -572,9 +580,9 @@ Unlike the Gaggia Classic, Profitec uses standard European wire colors: <Tokens 
   </figcaption>
 </figure>
 
-#### Stock Blue Neutral (`N`) Harness
+#### Stock Blue Neutral (N) Harness
 
-<CB>**Prep & reuse the blue Neutral harness:** Cut off the **brown spade marked `Connect`** (red circle in **Figure 4.2(b)**), strip the ends (`~11 mm` for a WAGO 221, or per your connector spec), and rejoin both blue wires with a **splash-proof 2-way connection**—use an **adhesive-lined heat-shrink butt splice**, a **soldered + heat-shrink joint**, or a **WAGO 221 inside a splash-proof Gelbox**, and zip-tie it away from water fittings. Leave the already-stripped bare-wire end from the stock PID terminal intact so it inserts straight into **`J2 → N`** on the PCB later (if any wire end is solder-tinned, clip and strip fresh copper before clamping). Route the harness to the bottom main switch, lower boiler safety thermostat, 3-way solenoid, and pump thermal cut-off (see Figure 4.2(a)–(b), Figure 4.3(a)–(c), and Figure 4.4(a)–(b)).</CB>
+<CB>**Prep & reuse the blue Neutral harness:** Cut off the **brown spade marked Connect** (red circle in **Figure 4.2(b)**), strip the ends (~11 mm for a WAGO 221, or per your connector spec), and rejoin both blue wires with a **splash-proof 2-way connection**—use an **adhesive-lined heat-shrink butt splice**, a **soldered + heat-shrink joint**, or a **WAGO 221 inside a splash-proof Gelbox**, and zip-tie it away from water fittings. Leave the already-stripped bare-wire end from the stock PID terminal intact so it inserts straight into **J2 → N** on the PCB later (if any wire end is solder-tinned, clip and strip fresh copper before clamping). Route the harness to the bottom main switch, lower boiler safety thermostat, 3-way solenoid, and pump thermal cut-off (see Figure 4.2(a)–(b), Figure 4.3(a)–(c), and Figure 4.4(a)–(b)).</CB>
 
 <Tokens type="warn" icon>**Note on Figure 4.4(a):** The **bare WAGO 221** visible above the boiler in the photo was an early build mistake and was **later replaced**—a bare WAGO 221 is only IP20 (not splash-proof) and should not sit unprotected under plumbing fittings. Always use a sealed/splash-proof splice.</Tokens>
 
@@ -625,16 +633,14 @@ Unlike the Gaggia Classic, Profitec uses standard European wire colors: <Tokens 
 
 <div style={{ pageBreakBefore: 'always', breakBefore: 'page' }} />
 
-#### Heater AC Load via SSR (`2× Yellow`)
+#### Heater AC Load via SSR (2× Yellow)
 
-<CB>**Connect SSR load pins (`1` & `2`):** Screw the two identical <Tokens color="yellow">Yellow `18 AWG`</Tokens> kit wires onto terminals **`1`** and **`2`** on the right AC side of the `Finglai SSR-40DA` (see Figure 4.5(a)–(c)) so the SSR sits in series with both safety thermostats, then route both cables up: **Pin `2`** plugs onto the white lead going to upper **Safety Thermostat II**, and **Pin `1`** meets the **Gray (`L`)** harness (see Figure 4.6):</CB>
+<CB>**Connect SSR load pins (1 & 2):** Screw the two identical <Tokens color="yellow">Yellow 18 AWG</Tokens> kit wires onto terminals **1** and **2** on the right AC side of the **Finglai SSR-40DA** (see Figure 4.5(a)–(c)) so the SSR sits in series with both safety thermostats, then route both cables up: **Pin 2** plugs onto the white lead going to upper **Safety Thermostat II**, and **Pin 1** meets the **Gray (L)** harness (see Figure 4.6):</CB>
 
-```text
-Switched L (Main Switch) ──▶ SSR Pin 1 ──▶ SSR Pin 2
-    ──▶ Safety Thermostat II ──▶ Heater ──▶ Safety Thermostat I ──▶ N
-```
+<div class="bg-slate-900 text-slate-100 font-mono text-sm px-4 py-3 rounded-lg my-3 overflow-x-auto whitespace-pre">Switched L (Main Switch) ──▶ SSR Pin 1 ──▶ SSR Pin 2
+    ──▶ Safety Thermostat II ──▶ Heater ──▶ Safety Thermostat I ──▶ N</div>
 
-<Tokens type="warn" icon>Tighten the SSR load screws firmly while steadying the SSR body, and make sure no loose wire strands stick out. Keep the `Finglai SSR-40DA`'s **transparent protective cover** closed/snapped back on once both AC and LV screws are tight—especially since the braided metal hose passes nearby.</Tokens>
+<Tokens type="warn" icon>Tighten the SSR load screws firmly while steadying the SSR body, and make sure no loose wire strands stick out. Keep the **Finglai SSR-40DA**'s **transparent protective cover** closed/snapped back on once both AC and LV screws are tight—especially since the braided metal hose passes nearby.</Tokens>
 
 <figure class="my-4">
   <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
@@ -666,9 +672,9 @@ Switched L (Main Switch) ──▶ SSR Pin 1 ──▶ SSR Pin 2
 
 <div style={{ pageBreakBefore: 'always', breakBefore: 'page' }} />
 
-#### Stock Gray Line (`L`) Harness
+#### Stock Gray Line (L) Harness
 
-<CB>**Prep & reuse the gray Line (`L`) harness:** Take the original <Tokens color="grey">Gray (`L`)</Tokens> harness shown in **Figure 4.7**, **clip off the single white spade connector at the very top of the photo, and strip `~8–10 mm` of insulation**—that stripped bare wire plugs straight into **`J2 → L`** on the PCB later. Use the remaining factory plugs on the harness to connect switched Live at the main switch (**Figure 4.8(a)**), mate the white wire of the green **`LAMP I/O`** indicator light (**Figure 4.8(b)**, circle `2`), and feed **`SSR Pin 1`** via the yellow wire's spade coupler (**Figure 4.8(c)**).</CB>
+<CB>**Prep & reuse the gray Line (L) harness:** Take the original <Tokens color="grey">Gray (L)</Tokens> harness shown in **Figure 4.7**, **clip off the single white spade connector at the very top of the photo, and strip ~8–10 mm of insulation**—that stripped bare wire plugs straight into **J2 → L** on the PCB later. Use the remaining factory plugs on the harness to connect switched Live at the main switch (**Figure 4.8(a)**), mate the white wire of the green **LAMP I/O** indicator light (**Figure 4.8(b)**, circle 2), and feed **SSR Pin 1** via the yellow wire's spade coupler (**Figure 4.8(c)**).</CB>
 
 <figure class="my-4 flex flex-col items-center">
   <Lightbox
@@ -700,10 +706,10 @@ Switched L (Main Switch) ──▶ SSR Pin 1 ──▶ SSR Pin 2
 
 <div style={{ pageBreakBefore: 'always', breakBefore: 'page' }} />
 
-#### Pump / Three-Way Valve (`J2 → P` & `J2 → V`)
+#### Pump / Three-Way Valve (J2 → P & J2 → V)
 
-<CB>**3-Way Solenoid (`J2 → V`):** The kit's <Tokens color="red">Red `18 AWG`</Tokens> valve cable comes with a **male** `6.35 mm` spade. Snip that off, strip `~6–7 mm` of wire, crimp on an insulated **`6.35 mm` female spade** (shrink if using heat-shrink), plug it onto the free solenoid coil tab (coil polarity doesn't matter), and route its stripped PCB end down past the SSR (see Figure 4.9(a)–(c)).</CB>
-<CB>**Vibration Pump (`J2 → P`):** Plug the kit's <Tokens color="green">Green `18 AWG`</Tokens> female spade onto the free upper pump terminal (opposite the thermal cut-off Neutral side), route its stripped end down toward the PCB, and take a moment to check your whole HV layout (see Figure 4.10(a)–(c)).</CB>
+<CB>**3-Way Solenoid (J2 → V):** The kit's <Tokens color="red">Red 18 AWG</Tokens> valve cable comes with a **male** 6.35 mm spade. Snip that off, strip ~6–7 mm of wire, crimp on an insulated **6.35 mm female spade** (shrink if using heat-shrink), plug it onto the free solenoid coil tab (coil polarity doesn't matter), and route its stripped PCB end down past the SSR (see Figure 4.9(a)–(c)).</CB>
+<CB>**Vibration Pump (J2 → P):** Plug the kit's <Tokens color="green">Green 18 AWG</Tokens> female spade onto the free upper pump terminal (opposite the thermal cut-off Neutral side), route its stripped end down toward the PCB, and take a moment to check your whole HV layout (see Figure 4.10(a)–(c)).</CB>
 
 <figure class="my-4">
   <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
@@ -745,25 +751,25 @@ Switched L (Main Switch) ──▶ SSR Pin 1 ──▶ SSR Pin 2
 
 ## 5. LV Wiring
 
-Keep all low-voltage **`22 AWG`** cables nicely separated from the mains wires and the hot boiler. Here is the full **GaggiMate Pro Rev 1.1** pinout at a glance:
+Keep all low-voltage **22 AWG** cables nicely separated from the mains wires and the hot boiler. Here is the full **GaggiMate Pro Rev 1.1** pinout at a glance:
 
 | PCB Port | Pins | Connects To |
 | :--- | :--- | :--- |
-| **`Temp`** (middle-left) | `T+` · `T-` | Thermocouple (`T+` Red, `T-` Blue) |
-| **`J3` Pressure** (top-left) | `GND` · `X` · `Analog In` · `+5V` | Pressure sensor: Black / **open** / Green / Red |
-| **`SSR`** (3-pin, top) | `SSR (gpio14)` · `SSR2` · `GND` | Yellow → `SSR + (3)` · Black → `SSR - (4)` |
-| **`J9` Buttons** (4-pin, inside) | `GND` · `GND` · `Steam (gpio48)` · `Brew (gpio38)` | Isolated contacts of Steam & Brew switches |
-| **`J10` Screen** (2-pin, top) | `GND` · `+3.3V` | LilyGo display power (**`J5` stays empty**) |
+| **Temp** (middle-left) | T+ · T- | Thermocouple (T+ Red, T- Blue) |
+| **J3 Pressure** (top-left) | GND · X · Analog In · +5V | Pressure sensor: Black / **open** / Green / Red |
+| **SSR** (3-pin, top) | SSR (gpio14) · SSR2 · GND | Yellow → SSR + (3) · Black → SSR - (4) |
+| **J9 Buttons** (4-pin, inside) | GND · GND · Steam (gpio48) · Brew (gpio38) | Isolated contacts of Steam & Brew switches |
+| **J10 Screen** (2-pin, top) | GND · +3.3V | LilyGo display power (**J5 stays empty**) |
 
-#### Button functionality (`J9`)
+#### Button functionality (J9)
 
 On the Profitec GO front switch stack, the physical switch order from top to bottom is **Brew (top)**, **Steam (middle)**, and **Main Power (bottom)**. Both Brew and Steam are **2-pole rocker switches** with 4 lugs split into two separate vertical columns (left vs. right)—always connect both wires of a switch onto the **same vertical column** (the left column as seen in **Figure 5.1(b)**).
 
-<CB>**Connect the Brew & Steam switches:** Hold the 4-pin `J9` connector with the **pins facing you and the white locking tab oriented on the PCB-insertion side** (just as shown at the top of **Figure 5.1(b)**), verify with your multimeter that both switch bodies show **`OL`** to `L`, `N`, and chassis `PE`, then slide the spades onto the upper Brew and Steam switches (see Figure 5.1(a)–(b)):</CB>
+<CB>**Connect the Brew & Steam switches:** Hold the 4-pin **J9** connector with the **pins facing you and the white locking tab oriented on the PCB-insertion side** (just as shown at the top of **Figure 5.1(b)**), verify with your multimeter that both switch bodies show **OL** to L, N, and chassis PE, then slide the spades onto the upper Brew and Steam switches (see Figure 5.1(a)–(b)):</CB>
 
-- **Leftmost Green wire (`Brew`):** goes onto the **very top terminal** of the **Brew** switch (top switch).
-- **Adjacent Green wire (`Steam`):** goes onto the **top terminal** of the **Steam** switch directly below it (middle switch).
-- **Both Black (`GND`) wires:** each goes directly **underneath** its matching Green wire on the **same side** of the Brew and Steam switches.
+- **Leftmost Green wire (Brew):** goes onto the **very top terminal** of the **Brew** switch (top switch).
+- **Adjacent Green wire (Steam):** goes onto the **top terminal** of the **Steam** switch directly below it (middle switch).
+- **Both Black (GND) wires:** each goes directly **underneath** its matching Green wire on the **same side** of the Brew and Steam switches.
 
 <Tokens type="warn" icon>Never mix high voltage and low voltage on the same side of a switch!</Tokens>
 
@@ -781,9 +787,9 @@ On the Profitec GO front switch stack, the physical switch order from top to bot
   </figcaption>
 </figure>
 
-#### SSR control signal (`3-Pin`)
+#### SSR control signal (3-Pin)
 
-<CB>**Connect the SSR trigger:** Screw <Tokens color="yellow">Yellow (`gpio14`)</Tokens> onto **`+ (3)`** and <Tokens color="black">Black (`GND`)</Tokens> onto **`- (4)`** on the left DC side of the `Finglai SSR-40DA` (see Figure 5.2(a)–(b)), and make sure the SSR's **transparent protective cover** sits snapped closed over the terminals.</CB>
+<CB>**Connect the SSR trigger:** Screw <Tokens color="yellow">Yellow (gpio14)</Tokens> onto **+ (3)** and <Tokens color="black">Black (GND)</Tokens> onto **- (4)** on the left DC side of the **Finglai SSR-40DA** (see Figure 5.2(a)–(b)), and make sure the SSR's **transparent protective cover** sits snapped closed over the terminals.</CB>
 
 <figure class="my-4">
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start max-w-3xl mx-auto">
@@ -799,9 +805,9 @@ On the Profitec GO front switch stack, the physical switch order from top to bot
   </figcaption>
 </figure>
 
-#### Screen (`J10` power only)
+#### Screen (J10 power only)
 
-<CB>**Power the display:** Plug the `2-pin` Red (`+3.3 V`) and Black (`GND`) cable into **`J10`** on the PCB and the **4-pin socket on the back of the display** (`2` of its pins are used; `J5` stays unplugged because display communication is wireless; see Figure 5.3). Where you mount the display and route its cable outside the chassis is up to you and not covered by this guide.</CB>
+<CB>**Power the display:** Plug the 2-pin Red (+3.3 V) and Black (GND) cable into **J10** on the PCB and the **4-pin socket on the back of the display** (2 of its pins are used; **J5** stays unplugged because display communication is wireless; see Figure 5.3). Where you mount the display and route its cable outside the chassis is up to you and not covered by this guide.</CB>
 
 <figure class="my-4 flex flex-col items-center">
   <Lightbox
@@ -816,18 +822,18 @@ On the Profitec GO front switch stack, the physical switch order from top to bot
 
 #### Plug everything into the PCB & mount enclosure
 
-All wires from the GaggiMate Pro kit come **pre-prepared** with stripped ends or JST plugs, and your reused stock blue (`N`) and gray (`L`) harnesses end in stripped leads (`L` after clipping the top spade in **Figure 4.7**). Never insert solder-tinned wire ends into spring terminals (`J2`, `Temp`, `J3`).
+All wires from the GaggiMate Pro kit come **pre-prepared** with stripped ends or JST plugs, and your reused stock blue (N) and gray (L) harnesses end in stripped leads (L after clipping the top spade in **Figure 4.7**). Never insert solder-tinned wire ends into spring terminals (J2, Temp, J3).
 
-<CB>**Clamp the spring terminals (`J2`, `Temp`, `J3`):** Press down the **orange lever** on each slot, push the stripped wire end cleanly in, and release the lever so it clamps tight (give each wire a gentle tug to be sure):</CB>
+<CB>**Clamp the spring terminals (J2, Temp, J3):** Press down the **orange lever** on each slot, push the stripped wire end cleanly in, and release the lever so it clamps tight (give each wire a gentle tug to be sure):</CB>
 
-- **`J2` (`DANGER HV`, bottom 4-pin block, top to bottom):** `P` = Green (Pump), `V` = Red (Valve), `N` = Blue (reused Neutral), `L` = Gray (reused Line).
-- **`Temp` (2-pin section right above `J2`):** `T+` = Red, `T-` = Blue (thermocouple; gently slide back the outer blue sleeve slightly if needed). Notice in **Figure 5.4(c)** that `Temp` (`T+`, `T-`) and `J2` (`P`, `V`, `N`, `L`) sit flush together—do not shift wires between the two blocks!
-- **`J3` Pressure (top-left, top to bottom):** `GND` = Black, **`X` = open (empty)**, `Analog In` = Green, `+5V` = Red.
+- **J2 (DANGER HV, bottom 4-pin block, top to bottom):** **P** = Green (Pump), **V** = Red (Valve), **N** = Blue (reused Neutral), **L** = Gray (reused Line).
+- **Temp (2-pin section right above J2):** **T+** = Red, **T-** = Blue (thermocouple; gently slide back the outer blue sleeve slightly if needed). Notice in **Figure 5.4(c)** that Temp (T+, T-) and J2 (P, V, N, L) sit flush together—do not shift wires between the two blocks!
+- **J3 Pressure (top-left, top to bottom):** **GND** = Black, **X = open (empty)**, **Analog In** = Green, **+5V** = Red.
 
-<CB>**Plug in all JST connectors:** Make sure every JST plug is firmly seated on the PCB—**`J9`** (Buttons), **`SSR`** (3-pin control cable), and **`J10`** (Screen power). **`J5`** stays empty.</CB>
-<CB>**Enclose & place the PCB (MUST):** Follow the arrow color coding in **Figure 5.4(a)–(b)**—**green arrows** mark the **Low-Voltage (LV)** routing path along the left/top, while **red arrows** mark the **High-Voltage (HV)** path kept cleanly separated along the right. **You MUST install the PCB inside a closed protective PCB enclosure** ([Printed Parts](/docs/sourcing-printed-parts) / [GitHub STLs](https://github.com/gaggimate/parts/tree/main/stls/pcb/gaggimate-pro-rev1) in PETG/ABS/ASA, or bought from [shop.gaggimate.eu](https://shop.gaggimate.eu/)) so moisture, splash water, and accidental `230 V` contact can never reach the board. Position the closed enclosure and secured pressure sensor neatly in the rear compartment away from heat, water, and the re-installed water tank bracket.</CB>
+<CB>**Plug in all JST connectors:** Make sure every JST plug is firmly seated on the PCB—**J9** (Buttons), **SSR** (3-pin control cable), and **J10** (Screen power). **J5** stays empty.</CB>
+<CB>**Enclose & place the PCB (MUST):** Follow the arrow color coding in **Figure 5.4(a)–(b)**—**green arrows** mark the **Low-Voltage (LV)** routing path along the left/top, while **red arrows** mark the **High-Voltage (HV)** path kept cleanly separated along the right. **You MUST install the PCB inside a closed protective PCB enclosure** ([Printed Parts](/docs/sourcing-printed-parts) / [GitHub STLs](https://github.com/gaggimate/parts/tree/main/stls/pcb/gaggimate-pro-rev1) in PETG/ABS/ASA, or bought from [shop.gaggimate.eu](https://shop.gaggimate.eu/)) so moisture, splash water, and accidental **230 V** contact can never reach the board. Position the closed enclosure and secured pressure sensor neatly in the rear compartment away from heat, water, and the re-installed water tank bracket.</CB>
 
-<Tokens type="danger" icon>**Important note on Figure 5.4(b)–(c):** The PCB is shown **open without a housing in Figure 5.4(b)–(c) strictly for visual clarity** so you can see the connectors. **Never power on or operate the machine with an exposed PCB!** Double-check `J2` (`DANGER HV`) top to bottom—**`P` = Green**, **`V` = Red**, **`N` = Blue**, **`L` = Gray**—before closing the enclosure.</Tokens>
+<Tokens type="danger" icon>**Important note on Figure 5.4(b)–(c):** The PCB is shown **open without a housing in Figure 5.4(b)–(c) strictly for visual clarity** so you can see the connectors. **Never power on or operate the machine with an exposed PCB!** Double-check **J2 (DANGER HV)** top to bottom—**P = Green**, **V = Red**, **N = Blue**, **L = Gray**—before closing the enclosure.</Tokens>
 
 <figure class="my-4">
   <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
@@ -856,46 +862,46 @@ Before plugging the machine into the wall, keep the machine **unplugged** and ve
 
 | Check (Machine Unplugged!) | What to Measure / Inspect | Expected |
 | :--- | :--- | :--- |
-| **Protective Earth (`PE`)** | Wall plug `PE` clips ↔ brass boiler, group, chassis, back panel &amp; cup tray | **`< 1 Ω`** (continuous earth) |
-| **HV / LV Isolation** | Any `J9`, `Temp`, `J3`, or `J10` wire ↔ `L`, `N`, and `PE` | **`OL`** (100% isolated) |
-| **Mains Short Check** | Wall plug `L` ↔ `N` with Main Switch ON | **No `0 Ω` short** |
-| **Terminals & Enclosure** | Tug every wire in `J2`, `Temp`, `J3`; check SSR cover &amp; **closed PCB enclosure** | Tight, zero bare copper, PCB sealed |
+| **Protective Earth (PE)** | Wall plug PE clips ↔ brass boiler, group, chassis, back panel &amp; cup tray | **&lt; 1 Ω** (continuous earth) |
+| **HV / LV Isolation** | Any J9, Temp, J3, or J10 wire ↔ L, N, and PE | **OL** (100% isolated) |
+| **Mains Short Check** | Wall plug L ↔ N with Main Switch ON | **No 0 Ω short** |
+| **Terminals & Enclosure** | Tug every wire in J2, Temp, J3; check SSR cover &amp; **closed PCB enclosure** | Tight, zero bare copper, PCB sealed |
 
-<CB><Tokens type="warn" icon>Never power up the machine until the PCB sits safely inside its **closed protective enclosure**, the SSR cover is snapped on, and every `PE` and isolation check passes.</Tokens></CB>
+<CB><Tokens type="warn" icon>Never power up the machine until the PCB sits safely inside its **closed protective enclosure**, the SSR cover is snapped on, and every PE and isolation check passes.</Tokens></CB>
 
 ### First Start, Test Wizard & Bleeding
 
-1. **Reinstall tank bracket & fill up:** Bolt the tank bracket back in (confirm clearance around your enclosed PCB and secured transducer), attach the hoses, fill the water tank, and flip the main switch ON (**don't touch inside while plugged in**). The display should boot up showing room temperature and `~0.0 bar`.
-2. **Connect to Wi-Fi:** Tap `i` for the QR code or join the **`GaggiMate`** hotspot, open **`http://4.4.4.1/`**, enter your Wi-Fi, and reboot. Afterward, open **`http://gaggimate.local`**. *(If the Setup Wizard pops up automatically, wait to run the `Heating test` until after step 4 fills the boiler!)*
-3. **Configure switches & Boiler Refill (`Settings` → `Machine` & `Plugins`):**
-   - Go to **`Settings` → `Machine` → `Physical Buttons`**: keep **`Momentary Buttons`** switched **OFF** (the Profitec GO uses latching rocker switches), and verify **`Brew Button Behavior`** = **`Brew button`** and **`Steam Button Behavior`** = **`Steam button`**. Flipping the physical Brew or Steam rocker starts/stops that mode directly (or you can control shots via the touchscreen).
-   - Go to **`Settings` → `Plugins`** (or the Setup Wizard Plugins step) and switch **`Boiler Refill Plugin` ON** (`On startup (s)` and `On steam deactivate (s)`).
+1. **Reinstall tank bracket & fill up:** Bolt the tank bracket back in (confirm clearance around your enclosed PCB and secured transducer), attach the hoses, fill the water tank, and flip the main switch ON (**don't touch inside while plugged in**). The display should boot up showing room temperature and ~0.0 bar.
+2. **Connect to Wi-Fi:** Tap **i** for the QR code or join the **GaggiMate** hotspot, open **http://4.4.4.1/**, enter your Wi-Fi, and reboot. Afterward, open **http://gaggimate.local**. *(If the Setup Wizard pops up automatically, wait to run the Heating test until after step 4 fills the boiler!)*
+3. **Configure switches & Boiler Refill (Settings → Machine & Plugins):**
+   - Go to **Settings → Machine → Physical Buttons**: keep **Momentary Buttons** switched **OFF** (the Profitec GO uses latching rocker switches), and verify **Brew Button Behavior** = **Brew button** and **Steam Button Behavior** = **Steam button**. Flipping the physical Brew or Steam rocker starts/stops that mode directly (or you can control shots via the touchscreen).
+   - Go to **Settings → Plugins** (or the Setup Wizard Plugins step) and switch **Boiler Refill Plugin ON** (On startup (s) and On steam deactivate (s)).
 4. **Fill the boiler FIRST, bleed air, THEN run the Test Wizard:**
    - **Prime & fill first:** Remove the portafilter, put a cup under the grouphead, and run brew water until a **steady stream flows out**—filling the boiler completely and purging air from the pump and pressure-sensor PTFE tube. (If needed, power off, unplug, hold a rag underneath, and bleed remaining air at the transducer adapter.)
-   - **Run the Test Wizard (`Pressure test` first, then `Heating test`):** Walk through GaggiMate's built-in Setup / Test Wizard to verify pump pressure + 3-way valve release (`Pressure test`), and only **after** water is flowing steadily, run the **`Heating test`** to verify SSR and heater temperature rise.
+   - **Run the Test Wizard (Pressure test first, then Heating test):** Walk through GaggiMate's built-in Setup / Test Wizard to verify pump pressure + 3-way valve release (**Pressure test**), and only **after** water is flowing steadily, run the **Heating test** to verify SSR and heater temperature rise.
 
 ### Pressure test & Tuning
 
 1. **Check for leaks & pressure scaling:**
-   - Under **`Settings` → `Machine` → `Heating & Pump Settings` → `Pump Parameters`**, set **`Pressure Sensor Rating`** to **`16`** (`bar`, matching the `0–1.6 MPa` transducer) and leave **`Pressure Offset`** at **`0.0`** (3-way solenoid machine).
+   - Under **Settings → Machine → Heating & Pump Settings → Pump Parameters**, set **Pressure Sensor Rating** to **16** (bar, matching the 0–1.6 MPa transducer) and leave **Pressure Offset** at **0.0** (3-way solenoid machine).
    - Lock in a portafilter with a **blind basket**, run a short shot, and inspect every fitting and push-fit joint with a flashlight. Screen pressure should match the front analog gauge and vent cleanly when stopping.
-2. **Steam, PID Autotune & Pump Flow (`Settings` → `Machine` & `Calibration`):**
+2. **Steam, PID Autotune & Pump Flow (Settings → Machine & Calibration):**
    - Test steam mode via the Steam switch (Boiler Refill will top up the boiler automatically afterwards).
-   - **`PID Autotune` (`Settings` → `Calibration` → `PID Autotune`):** Run autotune with the boiler **below `50 °C`** and **`Heater Wattage (W)`** set to **`1200`**, or enter community starting values under **`Settings` → `Machine` → `Heating Parameters`**:
-     - **`PID Values` (`Kp, Ki, Kd`):** `44.551, 0.267, 977.106`
-     - **`Thermal Feedforward Gain` (`Kff`):** `~0.83` (`1000 / 1200 W` heater power; compensates for cold water inflow during a shot, or `0` to disable)
-   - **`Pump Flow Coefficients` (`Settings` → `Machine` → `Pump Parameters`, or `Calibration` → `Pump Flow Calibration`):** Enter **`5.9, 3.55`** (`5.9` = flow at `1 bar`, `3.55` = flow at `9 bar`; fine-tune with a Bluetooth scale).
-   - **`Temperature Offset (°C)` (`Settings` → `Machine` → `Heating Parameters`):** Set **`15–17 °C`** (**`17 °C`** was verified directly at the Profitec GO grouphead with thermal paste in the boiler-top `M4` port; **`15 °C`** is a safe standard starting point if you haven't measured at the group yet).
+   - **PID Autotune (Settings → Calibration → PID Autotune):** Run autotune with the boiler **below 50 °C** and **Heater Wattage (W)** set to **1200**, or enter community starting values under **Settings → Machine → Heating Parameters**:
+     - **PID Values (Kp, Ki, Kd):** **44.551, 0.267, 977.106**
+     - **Thermal Feedforward Gain (Kff):** **~0.83** (1000 / 1200 W heater power; compensates for cold water inflow during a shot, or 0 to disable)
+   - **Pump Flow Coefficients (Settings → Machine → Pump Parameters, or Calibration → Pump Flow Calibration):** Enter **5.9, 3.55** (5.9 = flow at 1 bar, 3.55 = flow at 9 bar; fine-tune with a Bluetooth scale).
+   - **Temperature Offset (°C) (Settings → Machine → Heating Parameters):** Set **15–17 °C** (**17 °C** was verified directly at the Profitec GO grouphead with thermal paste in the boiler-top M4 port; **15 °C** is a safe standard starting point if you haven't measured at the group yet).
 
 ### Final Steps
 
-<CB>**Button it back up:** Unplug from the wall, double-check any panel ground wires (if your machine uses them), and screw the rear panel and top cup tray back in without pinching any wires or the `J10` display cable.</CB>
+<CB>**Button it back up:** Unplug from the wall, double-check any panel ground wires (if your machine uses them), and screw the rear panel and top cup tray back in without pinching any wires or the **J10** display cable.</CB>
 
 <Tokens type="danger" icon>**One last check:** Confirm the PCB enclosure is secure and every metal chassis/boiler ground wire is properly seated before closing the case.</Tokens>
 
 ### Congratulations
 
-That's it—your **Profitec GO** is ready to pull shots with **GaggiMate Pro**! Check [First Start](/docs/usage-first-start) for your first brew, share your build or ask questions in the [Profitec GO Discord thread](https://discord.com/channels/951416527721230336/1587577647423299584), or pop into `#gaggimate-help` on [Discord](https://discord.gaggimate.eu/).
+That's it—your **Profitec GO** is ready to pull shots with **GaggiMate Pro**! Check [First Start](/docs/usage-first-start) for your first brew, share your build or ask questions in the [Profitec GO Discord thread](https://discord.com/channels/951416527721230336/1587577647423299584), or pop into **#gaggimate-help** on [Discord](https://discord.gaggimate.eu/).
 
 ---
 
@@ -903,10 +909,10 @@ That's it—your **Profitec GO** is ready to pull shots with **GaggiMate Pro**! 
 
 ## Notes & Gotchas
 
-- **`M4` Thermocouple vs. Immersion Probe:** The kit `M4` thermocouple on top of the boiler works great, though it reacts a bit slower than the original water-immersed NTC. On **Rev 1.1** boards, you can later swap the stock `1/8"` NTC for an ungrounded **`Finglai FTARP09-K` (`30 mm`, `PT 1/8"`)** immersion probe if you want—just wrap PTFE tape on the **uppermost threads only** (without the stock gasket) so no tape gets inside the boiler.
+- **M4 Thermocouple vs. Immersion Probe:** The kit M4 thermocouple on top of the boiler works great, though it reacts a bit slower than the original water-immersed NTC. On **Rev 1.1** boards, you can later swap the stock 1/8" NTC for an ungrounded **Finglai FTARP09-K (30 mm, PT 1/8")** immersion probe if you want—just wrap PTFE tape on the **uppermost threads only** (without the stock gasket) so no tape gets inside the boiler.
 - **Pump Flow vs. Scale Flow:** Profile flow targets control the modeled **Pump Flow**, not closed-loop scale weight flow. If a shot hits a pressure ceiling while the puck degrades, cup flow can climb past the pump target briefly—just fine-tune your pump coefficients and grind.
-- **Treat thermocouple wires gently:** Never twist or yank the `M4` thermocouple cable; a broken wire triggers a *Temperature Error*.
-- **Auto boiler refill:** Keep **`Boiler Refill Plugin`** switched ON in **`Settings` → `Plugins`** so the boiler stays full after steaming and never runs dry.
+- **Treat thermocouple wires gently:** Never twist or yank the M4 thermocouple cable; a broken wire triggers a *Temperature Error*.
+- **Auto boiler refill:** Keep **Boiler Refill Plugin** switched ON in **Settings → Plugins** so the boiler stays full after steaming and never runs dry.
 
 <figure class="my-4 flex flex-col items-center">
   <Lightbox
